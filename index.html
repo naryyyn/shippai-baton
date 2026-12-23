@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mC4Y0aPuegHwidSzy9VuKbh+A3l6hmLwfkIi9x9SZ+4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Hp7CKsBUz6G7J1cp+6z79/54t9p1k6RqPbSzbjNDfhc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a4b9c">
@@ -116,9 +116,6 @@ dd{white-space:pre-wrap;font-size:1.12rem;line-height:1.75}
 .foot .in{display:flex;gap:10px}
 .warn{background:var(--band);color:#fff;padding-bottom:12px;font-size:.88rem;font-weight:700;line-height:1.45}
 .warn p{border-top:1px solid #ffffff66;padding-top:10px}
-.steps{display:flex;gap:6px;list-style:none;margin:16px 0 14px;padding:0}
-.steps li{flex:1;border-top:6px solid var(--line);padding-top:4px;font-size:.88rem;color:var(--sub)}
-.steps .on{border-color:var(--blue);color:var(--blue);font-weight:700}
 .chip[aria-pressed]{border:2px solid transparent}
 .chip[aria-pressed=true]{background:var(--band);color:#fff}
 .chip[aria-pressed=true]::before{content:"✓ "}
@@ -158,6 +155,7 @@ body,header,.find,.warn,nav,nav button{transition:background-color .2s,color .2s
 .trash.near{background:light-dark(#b3001b,#c4152f);border-color:#fff;color:#fff;transform:scale(1.06)}
 .toast{position:fixed;z-index:7;left:16px;right:16px;bottom:calc(var(--nav) + 12px);max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:12px;background:light-dark(#14181f,#f1f4f8);color:light-dark(#fff,#14181f);font-weight:700}
 .toast span{flex:1}.toast button{min-height:48px;padding:0 16px;border:0;border-radius:8px;background:light-dark(#fff,#14181f);color:light-dark(#14181f,#fff);font-weight:800}
+.toast:is(body:has(#rec:not([hidden]) #save) *){bottom:calc(var(--nav) + 88px)}
 .hint{font-size:.9rem;color:var(--sub);margin-block:2px 12px}
 #deck{background:var(--bg);overflow:hidden;overflow:clip}
 .dk{height:100%;display:flex;flex-direction:column}
@@ -190,6 +188,13 @@ body,header,.find,.warn,nav,nav button{transition:background-color .2s,color .2s
 .addp:focus-within{outline:3px solid var(--blue);outline-offset:2px}.addp input{position:absolute;width:1px;height:1px;opacity:0}
 #pcv{display:block;max-width:100%;max-height:46dvh;margin:10px auto;border-radius:10px}.pp ul{padding-left:1.3em;font-weight:700}
 #pv{background:#000}#pv .vw{flex:1;overflow:auto;display:grid;place-items:center}#pv img{display:block;max-width:100%;max-height:calc(100dvh - 90px)}#pv .btn{flex:none;margin:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-color:#fff;color:#14181f}
+.lrow.wrap{padding:0 0 0 14px;gap:0}.wrap .open{flex:1;min-height:60px;padding:8px 0;border:0;background:none;text-align:left;font-weight:700;line-height:1.4}
+.rm{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 14px;border:0;background:none;color:light-dark(#b3001b,#ff8b98);font-weight:700}
+.rm svg{width:20px;height:20px}.bar .rm{border:2px solid;border-radius:12px;background:var(--bg)}.bar .rm[hidden]{display:none}
+.foot .rm{flex:0 0 auto;width:auto;background:none;color:light-dark(#b3001b,#ff8b98);font-size:1rem;padding:0 6px}
+.btn.red{background:#b3001b;border-color:#b3001b}
+.auto{margin-top:18px;border-top:1px solid var(--line)}.auto summary{gap:10px;font-weight:400;color:var(--ink);padding-block:10px}.auto summary span{flex:1}.auto summary b{color:var(--blue);text-decoration:underline}
+#rec textarea.big{min-height:148px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -227,7 +232,7 @@ body,header,.find,.warn,nav,nav button{transition:background-color .2s,color .2s
 <button type="button" id="tabR">のこす<small>訓練のあと</small></button>
 </div></nav>
 
-<dialog id="dlg" aria-labelledby="dt"><div class="sheet" id="sheet"><div class="dh" id="dh"><button type="button" id="grip" aria-label="半分・全体の切り替え"></button><div class="in"><h2 id="dt" tabindex="-1"></h2></div></div><div id="body"></div></div><div class="foot"><div class="in"><button type="button" id="edit" hidden>直す</button><button type="button" id="close">一覧にもどる</button></div></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="sheet" id="sheet"><div class="dh" id="dh"><button type="button" id="grip" aria-label="半分・全体の切り替え"></button><div class="in"><h2 id="dt" tabindex="-1"></h2></div></div><div id="body"></div></div><div class="foot"><div class="in"><button type="button" class="rm" id="del" hidden>削除</button><button type="button" id="edit" hidden>直す</button><button type="button" id="close">一覧にもどる</button></div></div></dialog>
 <dialog id="deck" aria-labelledby="dkt"><div class="dk"><div class="dkh"><div class="in"><h2 id="dkt"></h2><button type="button" id="dkx" aria-label="とじる">×</button></div></div><div id="dkm" style="display:contents"></div></div></dialog>
 <div class="trash" id="trash" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>ここで離すと消します</div>
 <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button type="button" id="undo">元に戻す</button></div>
@@ -237,6 +242,7 @@ body,header,.find,.warn,nav,nav button{transition:background-color .2s,color .2s
 <ol class="how"><li>アドレス欄の右の「…」を押し、「共有」を選ぶ<small>共有ボタン（四角から上向きの矢印）が見えているときは、それを押します</small></li><li>「ホーム画面に追加」を押す<small>見当たらないときは、下へ送るか「もっと見る」を押します</small></li><li>「Webアプリとして開く」をオンにする</li><li>「追加」を押し、ホーム画面の「失敗バトン」から開く</li></ol>
 <p class="note">Safariとホーム画面のアプリでは、記録の保存場所が別です。記録はホーム画面のアプリで書いてください。</p><button type="button" class="btn b2" id="instx">今は見るだけにする</button></div></dialog>
 <dialog id="nm" class="pop" aria-labelledby="nh"><div class="pp"><h2 id="nh">人の名前が入っていないか確かめてください</h2><p>気になったことば</p><p class="word" id="nw"></p><button type="button" class="btn" id="nfix">もどって直す</button><button type="button" class="btn b2" id="ngo">名前ではないので保存する</button></div></dialog>
+<dialog id="rmd" class="pop" aria-labelledby="rmh"><div class="pp"><h2 id="rmh">この記録を削除しますか</h2><p id="rmt" style="overflow-wrap:anywhere"></p><button type="button" class="btn red" id="rmgo">削除する</button><button type="button" class="btn b2" id="rmno">やめる</button></div></dialog>
 <dialog id="pc" class="pop" aria-labelledby="pch"><div class="pp"><h2 id="pch" tabindex="-1" autofocus style="outline:0">写り込みを確かめてください</h2><ul><li>人の顔、名札</li><li>車両番号、住所、建物名</li><li>傷病者、実際の現場</li></ul><img id="pcv" alt="添付する写真"><p class="note" id="pcn"></p><button type="button" class="btn" id="pcok">写っていないので添付する</button><button type="button" class="btn b2" id="pcno">添付をやめる</button></div></dialog>
 <dialog id="pv" aria-label="写真"><div class="vw"><img id="pvi" alt="記録の写真"></div><button type="button" class="btn" id="pvx">とじる</button></dialog>
 <dialog id="set" class="pop" aria-labelledby="sh"><div class="pp"><h2 id="sh">設定</h2><p id="sinfo"></p><p class="note" id="sper"></p>
@@ -326,7 +332,7 @@ const pics=a=>{const seen=new Set,n=v=>Number.isInteger(v)&&v>0&&v<1e8?v:1;retur
 function clean(r){
   if(!r||typeof r!=='object'||!/^[A-Za-z0-9-]{8,64}$/.test(r.id)||pubIds.has(String(r.id).toLowerCase()))return null;
   const st=v=>typeof v==='string'?v.slice(0,2000):'',dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:today(),ids=(a,m)=>Array.isArray(a)?[...new Set(a)].filter(i=>m.has(i)):[];
-  const t=ids(r.trainingItemIds,IT);if(!t.length||!st(r.where).trim())return null;
+  const t=ids(r.trainingItemIds,IT);if(!st(r.where).trim())return null; /* 分類（訓練項目）はなくてもよい */
   return{id:r.id,photos:pics(r.photos),origin:'mine',kind:'case',context:['訓練','現場','点検'].includes(r.context)?r.context:'訓練',level:'自分の記録',potential:['軽傷','重傷','死亡'].includes(r.potential)?r.potential:'不明',
     trainingItemIds:t,tagIds:ids(r.tagIds,TG),where:st(r.where),why:st(r.why),next:st(r.next),nextIsSuggestion:false,createdAt:dt(r.createdAt),updatedAt:dt(r.updatedAt),
     readCount:Number.isInteger(r.readCount)&&r.readCount>=0?r.readCount:0,lastReadAt:typeof r.lastReadAt==='string'?r.lastReadAt.slice(0,30):null}}
@@ -370,11 +376,15 @@ const half=c=>c.origin==='mine'&&!c.why&&!c.next?'<span class="half">書きか�
 const pot=c=>c.origin==='mine'&&c.potential==='不明'?half(c):`<span class="pot p${P[c.potential]||0}"><i></i>${c.potential==='不明'?'程度不明':'想定 '+esc(c.potential)}</span>`;
 const lab=c=>`<span class="lab">${c.origin==='mine'?'自分の記録':'公開事例'}</span>`;
 const shots=(c,cl='pics')=>c.photos?.length?`<div class="${cl}">${c.photos.map((x,i)=>`<button type="button" class="ph" data-view="${x.id}" aria-label="写真${i+1}を大きく見る"><img data-ph="${x.id}" width="${x.w}" height="${x.h}" alt="" draggable="false"></button>`).join('')}</div>`:'';
-const names=c=>c.trainingItemIds.map(i=>esc(IT.get(i).name)).join('、');
+const names=c=>c.trainingItemIds.map(i=>esc(IT.get(i).name)).join('、')||'分類なし';
+/* 自分の記録は「失敗内容・改善策」。「なぜ」は、前の形式で書いた記録にだけ出す */
+const parts=(c,k)=>c.origin==='mine'?[['失敗','失敗内容',c.where],...(c.why?[['なぜ','なぜ失敗したか',c.why]]:[]),['改善策','改善策',c.next,1]].map(x=>[x[k],x[2]||'（まだ書いていません）',x[3]])
+  :[['どこで','どこで失敗したか',c.where],['なぜ','なぜ失敗したか',c.why],['次は','次は、どうするか',c.next,1]].map(x=>[x[k],x[2],x[3]]);
+const BIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 const chip=(i,n)=>`<button type="button" class="chip" data-item="${i.id}">${esc(i.name)}${n==null?'':`<span>${n}件</span>`}</button>`;
 
 const homeDraw=()=>{const re=mem.settings.recentTrainingItemIds;
-$('home').innerHTML=(re.length?`<section class="cat"><h2>最近見た訓練</h2>${re.length>1?'<p class="hint">長押しすると並べ替えられます</p>':''}<div class="rlist" id="rl">${re.map(i=>`<button type="button" class="lrow lift" data-item="${i}"><span>${esc(IT.get(i).name)}</span><i aria-hidden="true"></i></button>`).join('')}<div class="line"></div></div></section>`:'')+[...new Set(items.map(i=>i.category))].map(k=>`<section class="cat"><h2>${esc(k)}</h2><div class="chips">${
+$('home').innerHTML=(re.length?`<section class="cat"><h2>最近見た訓練</h2>${re.length>1?'<p class="hint">長押しすると並べ替えられます</p>':''}<div class="rlist" id="rl">${re.map(i=>`<button type="button" class="lrow lift" data-item="${i}"><span>${esc(IT.get(i).name)}</span><i aria-hidden="true"></i></button>`).join('')}<div class="line"></div></div></section>`:'')+(mem.records.length?`<button type="button" class="wide" id="mineall">自分の記録を見る（${mem.records.length}件）</button>`:'')+[...new Set(items.map(i=>i.category))].map(k=>`<section class="cat"><h2>${esc(k)}</h2><div class="chips">${
   items.filter(i=>i.category===k).map(i=>chip(i,cards.filter(c=>c.trainingItemIds.includes(i.id)).length)).join('')}</div></section>`).join('')
   +`<button type="button" class="wide" id="all">すべてのカードを見る（${cards.length}件）</button>`};
 
@@ -383,18 +393,19 @@ function draw(){
   $('home').hidden=on;$('res').hidden=!on;$('clr').hidden=!S.q;
   if(!on)return;
   const nr=S.item?find({q:'',item:S.item}).length:0;$('pre').hidden=!nr;$('read').textContent=`この訓練の前に読む（${nr}件）`;
-  $('ttl').textContent=S.item?IT.get(S.item).name:S.q.trim()?'「'+S.q.trim()+'」':'すべてのカード';
+  $('ttl').textContent=S.item?IT.get(S.item).name:S.q.trim()?'「'+S.q.trim()+'」':S.o==='mine'?'自分の記録':'すべてのカード';
   for(const[id,a,k]of[['fo',O,'o'],['fc',C,'c']])$(id).innerHTML=a.map(([v,t])=>`<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${t}</button>`).join('');
   const base=find(S),r=base.filter(({c})=>(S.o==='all'||c.origin===S.o)&&(S.c==='all'||c.context===S.c));
   $('n').textContent=r.length+'件';
   $('list').innerHTML=r.length?r.map(({c,r:k,why})=>`<button type="button" class="card" data-card="${c.id}"><span class="top">${lab(c)}${pot(c)}</span><b class="t">${names(c)}</b>
-<span class="row"><b>どこで</b><span>${esc(c.where)}</span></span><span class="row"><b>なぜ</b><span>${esc(c.why||'（まだ書いていません）')}</span></span><span class="row"><b>次は</b><span>${esc(c.next||'（まだ書いていません）')}</span></span>${
+${parts(c,0).map(([l,t])=>`<span class="row"><b>${l}</b><span>${esc(t)}</span></span>`).join('')}${
   c.photos?.length?`<span class="hit cnt">写真 ${c.photos.length}枚</span>`:''}${k>1?`<span class="hit">${esc(why)}に一致</span>`:''}</button>`).join('')
   :base.length?`<div class="none"><p>${S.o==='mine'?'自分の記録はまだありません。訓練のあと、のこすタブで記録できます':'この絞り込みに合うカードはありません。'}</p><button type="button" class="wide" data-reset>絞り込みを外す（${base.length}件）</button></div>`
   :`<div class="none"><p>この訓練の失敗はまだありません。訓練のあと、のこすタブで記録できます</p><h3>近い訓練項目</h3><div class="chips">${near(S.q).map(i=>chip(i)).join('')}</div></div>`}
 
 /* 最近見た訓練：新しい項目は先頭へ。すでにある項目は、並べ替えた順を守るため動かさない */
 function saw(i){if(mem.settings.recentTrainingItemIds.includes(i))return;store(m=>{const a=m.settings.recentTrainingItemIds;if(!a.includes(i))m.settings.recentTrainingItemIds=[i,...a].slice(0,5)});homeDraw()}
+function ownAll(){Object.assign(S,{q:'',item:'',all:true,o:'mine',c:'all'});$('q').value='';draw();scrollTo(0,0)}
 function home(){Object.assign(S,{q:'',item:'',all:false,o:'all',c:'all'});$('q').value='';draw();scrollTo(0,0)}
 
 /* カード詳細：URLの #c001 と連動させ、iPhoneの「戻る」操作でも閉じられるようにする */
@@ -408,11 +419,10 @@ function show(){
   const G={cause:'原因',hazard:'危険の種類',phase:'場面'},u=c.source&&/^https:\/\//.test(c.source.url)?c.source.url:'';
   $('dt').innerHTML=names(c);$('body').innerHTML=`<div class="in">
 <div class="meta">${lab(c)}<span>${esc(c.context)}${c.origin==='mine'?'・'+esc(c.createdAt.replace(/-/g,'/')):'・'+esc(c.level)}</span>${pot(c)}</div>
-<dl><div><dt>どこで失敗したか</dt><dd>${esc(c.where)}</dd></div><div><dt>なぜ失敗したか</dt><dd>${esc(c.why||'（まだ書いていません）')}</dd></div>
-<div class="nx"><dt>次は、どうするか</dt><dd>${esc(c.next||'（まだ書いていません）')}</dd>${c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div></dl>
+<dl>${parts(c,1).map(([l,t,n])=>`<div${n?' class="nx"':''}><dt>${l}</dt><dd>${esc(t)}</dd>${n&&c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div>`).join('')}</dl>
 ${c.photos?.length?`<section class="sec"><h3>写真</h3>${shots(c)}</section>`:''}${c.tagIds.length?`<section class="sec"><h3>タグ</h3><ul class="tags">${c.tagIds.map(i=>TG.get(i)).map(t=>`<li>${G[t.group]}：${esc(t.name)}</li>`).join('')}</ul></section>`:''}
 ${c.source?`<section class="sec src"><h3>出典</h3><p>${esc(c.source.title)}</p>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:''}<p class="note">確認日：${esc(c.source.checkedAt.replace(/-/g,'/'))}　公開資料の要約で、原文の転載ではありません</p></section>`:''}</div>`;
-  $('edit').hidden=c.origin!=='mine';$('edit').dataset.id=c.id;hydrate($('body'));document.documentElement.style.overflow='hidden';
+  $('edit').hidden=$('del').hidden=c.origin!=='mine';$('edit').dataset.id=$('del').dataset.id=c.id;hydrate($('body'));document.documentElement.style.overflow='hidden';
   /* 焦点を当ててから動かす。画面の外にある間に当てると、iPhoneが枠ごと上へ送ってしまう */
   const first=!d.open;if(first){$('sheet').style.transform='none';d.showModal()}
   $('dt').focus({preventScroll:true});$('body').scrollTop=0;level(d);if(first)snap(0,innerHeight)}
@@ -427,6 +437,7 @@ $('clr').onclick=()=>{S.q=$('q').value='';draw();$('q').focus()};
 $('back').onclick=home;$('tabS').onclick=()=>{if(tab==='record')go('search');else home()};$('tabR').onclick=()=>go('record');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='all'){S.all=true;draw();scrollTo(0,0)}
+  else if(b.id==='mineall')ownAll()
   else if(d.item){Object.assign(S,{item:d.item,q:'',all:false,o:'all',c:'all'});$('q').value='';saw(d.item);draw();scrollTo(0,0)}
   else if(d.f){S[d.f]=d.v;draw();document.querySelector(`[data-f="${d.f}"][data-v="${d.v}"]`).focus()}
   else if('reset'in d){S.o=S.c='all';draw()}
@@ -445,18 +456,23 @@ function go(t,quiet){tab=t;const r=t==='record';if(!r){done=null;view='form'}
   if(!quiet){store(m=>m.settings.lastTab=t);scrollTo(0,0)}
   r?recDraw():draw()}
 
-const F=[['where','どこで失敗したか','必須','例：三連はしごを降りるとき、横さんで足を滑らせた'],['why','なぜ失敗したか','任意','例：泡が付いていたのに足元を見ていなかった'],['next','次は、どうするか','任意','例：降りる前に横さんを手で確かめる']];
-const fresh=()=>({items:[],where:'',why:'',next:'',tagSel:{},photos:[],step:1});
+const F=[['where','失敗内容','必須','例：三連はしごを降りるとき、泡で濡れた横さんで足を滑らせた'],['why','なぜ失敗したか','前の形式で書いた内容',''],['next','改善策','','例：降りる前に横さんを手で確かめる']];
+/* items：分類（訓練項目）。fixed が真なら本人が選んだもの、偽なら文章から自動で付ける */
+const fresh=()=>({items:[],fixed:false,where:'',why:'',next:'',tagSel:{},photos:[]});
 const cur=()=>({...fresh(),...mem.drafts[mem.cur]});
 const put=o=>store(m=>{m.drafts[m.cur]={...fresh(),...m.drafts[m.cur],...o}});
 const drop=()=>store(m=>{delete m.drafts[m.cur];m.cur='new'});
 
-/* タグの候補：8章の keywords が本文にあれば出す。1文字で誤って当たりやすいものは、候補に出すだけで選ばない */
+/* タグ：8章の keywords が本文にあれば付ける。1文字で誤って当たりやすいものは付けない */
 const WEAK=new Set(['前','打','急','風','まだ']);
-function guess(d){const t=(d.where+'\n'+d.why+'\n'+d.next).normalize('NFKC').replace(/救急/g,''),on=[],maybe=[];
-  for(const g of tags){const h=g.keywords.filter(k=>t.includes(k));if(h.length)(h.some(k=>!WEAK.has(k))?on:maybe).push(g.id)}
-  return{on,maybe}}
-const picked=d=>{const g=guess(d);return tags.filter(t=>d.tagSel[t.id]??g.on.includes(t.id)).map(t=>t.id)};
+const words3=d=>(d.where+'\n'+d.why+'\n'+d.next).normalize('NFKC');
+const picked=d=>{const t=words3(d).replace(/救急/g,'');return tags.filter(g=>d.tagSel[g.id]||g.keywords.some(k=>!WEAK.has(k)&&t.includes(k))).map(g=>g.id)};
+/* 分類：訓練項目の名前・別名・読みがなが本文にあれば付ける。長いことばで当たったものを優先し、3つまで */
+const NAMES=items.map(i=>[i.id,[...new Set([...i.name.split(/[（）・、]/).map(norm),...i.aliases.map(norm),...words(i.id).filter(w=>w.length>4)])].filter(w=>w.length>1&&w!==norm(i.category))]);
+function sort3(d){const t=norm(words3(d)),hit=NAMES.map(([i,w])=>[i,Math.max(0,...w.filter(x=>t.includes(x)).map(x=>x.length))]).filter(x=>x[1]);
+  if(t.includes('はしご')&&!hit.some(x=>x[0][0]==='L')&&!t.includes('はしご車'))hit.push(['L01',3]);
+  return hit.sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
+const kinds=d=>d.fixed||d.items.length?d.items:sort3(d);
 
 /* 「気をつける」「注意する」だけかどうか */
 const vague=s=>{const t=s.normalize('NFKC').replace(/[\s、。,.!！]/g,'');
@@ -471,69 +487,63 @@ function people(s){const out=new Set,t=s.normalize('NFKC');
   for(const m of t.matchAll(/([一-龠々]{1,6}|[ァ-ヶー]{2,8}|[〇○]{1,4})(隊長|係長|課長|署長|所長|部長|士長|司令補|司令|主任|主査|班長|教官|先輩)/g))if(!role.test(m[1]))out.add(m[0]);
   return[...out]}
 
-const STEP=['訓練項目','内容','タグ'];
 function recDraw(msg){
   const d=cur(),ed=mem.cur!=='new',el=$('rec');
   if(done){el.innerHTML=`<div class="done"><svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="36" cy="36" r="32"/><path d="M22 37l10 10 19-21"/></svg>
 <h2 tabindex="-1" id="rh">${done.ed?'直しました':'残しました'}</h2><p>次にこの訓練を探す人に、このカードが表示されます</p><button type="button" class="btn" id="more">続けて記録する</button><button type="button" class="btn b2" id="see">さがすタブで見る</button></div>`;$('rh').focus({preventScroll:true});return}
-  if(view==='list'){const wip=Object.entries(mem.drafts).filter(([k,x])=>k==='new'?x.items?.length||x.where||x.why||x.next:mem.records.some(r=>r.id===k));
-    const row=(k,open,t,sub,lab)=>`<button type="button" class="lrow lift" data-open="${open}" data-del="${k}"><span>${lab?`<em>${lab}</em> `:''}${t}<small>${esc(sub)}</small></span><i aria-hidden="true"></i></button>`,nm=a=>(a||[]).map(i=>esc(IT.get(i)?.name||'')).join('、')||'訓練項目はまだ';
-    const rows=wip.map(([k,x])=>row('d:'+k,k,nm(x.items),x.where||'（まだ書いていません）',k==='new'?'下書き':'直している途中')).join('')+[...mem.records].reverse().map(r=>row('r:'+r.id,r.id,nm(r.trainingItemIds),r.where)).join('');
-    el.innerHTML=`<div class="sel"><h2 tabindex="-1" id="rh">残した記録</h2><button type="button" id="newrec">書く画面へ</button></div><p class="hint" style="margin-top:8px">${rows?'タップで直す。長押しで運ぶと消せます':''}</p>${rows||'<p style="font-weight:700">記録はまだありません。1件目を残してみましょう</p>'}`;return}
-  const pick=i=>`<button type="button" class="chip" data-pick="${i.id}" aria-pressed="${d.items.includes(i.id)}">${esc(i.name)}</button>`;
-  let h=ed?`<div class="editing"><span>自分の記録を直しています</span><button type="button" id="quit">やめる</button></div>`:'';
-  h+=`<ol class="steps">${STEP.map((t,i)=>`<li${i+1===d.step?' class="on" aria-current="step"':''}>${i+1} ${t}</li>`).join('')}</ol>`;
-  if(d.step===1){
-    if(!ed&&(mem.records.length||Object.keys(mem.drafts).some(k=>k!=='new')))h=`<button type="button" class="wide" id="mylist" style="margin-top:14px">残した記録を見る（${mem.records.length}件）</button>`+h;
-    const re=[...new Set([...mem.records].reverse().flatMap(r=>r.trainingItemIds))].slice(0,5).map(i=>IT.get(i));
-    h+=`<h2 tabindex="-1" id="rh">どの訓練でしたか（複数えらべます）</h2>${re.length?`<section class="cat"><h3>最近使った項目</h3><div class="chips">${re.map(pick).join('')}</div></section>`:''}`
-    +[...new Set(items.map(i=>i.category))].map(k=>`<section class="cat"><h3>${esc(k)}</h3><div class="chips">${items.filter(i=>i.category===k).map(pick).join('')}</div></section>`).join('')
-    +`<p class="err" id="rerr" role="alert"></p><div class="bar"><button type="button" class="btn" data-step="2">次へ</button></div>`}
-  else if(d.step===2){
-    h+=`<h2 tabindex="-1" id="rh">${d.items.map(i=>esc(IT.get(i)?.name||'')).join('、')}</h2>`+F.map(([k,l,n,p])=>`<div class="fld"><label for="f-${k}"><span>${l} <small>${n}</small></span><small id="n-${k}"></small></label><textarea id="f-${k}" data-k="${k}" maxlength="2000" placeholder="${p}">${esc(d[k])}</textarea>${k==='next'?`<p class="tip" id="tip" role="status" hidden>${TIP}</p>`:''}</div>`).join('')
-    +`<div class="fld" id="pbox"></div><p class="err" id="rerr" role="alert"></p><div class="bar"><button type="button" class="btn b2" data-step="1">もどる</button><button type="button" class="btn" data-step="3">次へ</button></div>`}
-  else{
-    const g=guess(d),on=picked(d),first=tags.filter(t=>g.on.includes(t.id)||g.maybe.includes(t.id)||d.tagSel[t.id]),rest=tags.filter(t=>!first.includes(t));
-    const tg=t=>`<button type="button" class="chip" data-tag="${t.id}" aria-pressed="${on.includes(t.id)}">${esc(t.name)}</button>`;
-    h+=`<h2 tabindex="-1" id="rh">タグを確かめて保存</h2><p>${first.length?'書いた内容から選びました。違うものはタップで外せます。':'タグはなくても保存できます。'}</p><div class="chips" style="margin-top:14px">${first.map(tg).join('')}</div>
-<details id="more-t"><summary>ほかのタグから選ぶ</summary><div class="chips">${rest.map(tg).join('')}</div></details>
-<dl>${F.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(d[k].trim()||'（まだ書いていません）')}</dd></div>`).join('')}</dl>${shots(d,'phs')}<p class="err" id="rerr" role="alert"></p>
-<div class="bar"><button type="button" class="btn b2" data-step="2">もどる</button><button type="button" class="btn" id="save">保存</button></div>`}
-  el.innerHTML=h;if(msg)$('rerr').textContent=msg;if(d.step===2){count();picBox()}hydrate(el)}
-function count(){for(const[k]of F){const v=$('f-'+k).value;$('n-'+k).textContent=v.length?`${v.length}字（目安80字）`:''}$('tip').hidden=!vague($('f-next').value)}
-const miss=(d,to)=>to>1&&!d.items.length?[1,'訓練項目を1つ選んでください']:to>2&&!d.where.trim()?[2,'「どこで失敗したか」だけ書いてください']:null;
-function step(n){const m=miss(cur(),n);put({step:m?m[0]:n});recDraw(m?.[1]);
-  if(m)$('rerr').scrollIntoView({block:'center'});else{scrollTo(0,0);$('rh').focus({preventScroll:true})}}
+  if(view==='list'){const wip=Object.entries(mem.drafts).filter(([k,x])=>k==='new'?x.items?.length||x.where||x.why||x.next||x.photos?.length:mem.records.some(r=>r.id===k));
+    const row=(k,open,t,sub,lab)=>`<div class="lrow wrap lift" data-del="${k}"><button type="button" class="open" data-open="${open}">${lab?`<em>${lab}</em> `:''}${esc(sub)}<small>${t}</small></button><button type="button" class="rm" data-rm="${k}" aria-label="削除：${esc(sub.slice(0,20))}">${BIN}削除</button></div>`,nm=a=>(a||[]).map(i=>esc(IT.get(i)?.name||'')).join('、')||'分類なし';
+    const rows=wip.map(([k,x])=>row('d:'+k,k,nm(kinds({...fresh(),...x})),x.where||'（まだ書いていません）',k==='new'?'下書き':'直している途中')).join('')+[...mem.records].reverse().map(r=>row('r:'+r.id,r.id,nm(r.trainingItemIds),r.where)).join('');
+    el.innerHTML=`<div class="sel"><h2 tabindex="-1" id="rh">残した記録</h2><button type="button" id="newrec">書く画面へ</button></div><p class="hint" style="margin-top:8px">${rows?'文章をタップすると直せます':''}</p>${rows||'<p style="font-weight:700">記録はまだありません。1件目を残してみましょう</p>'}`;return}
+  let h=ed?`<div class="editing"><span>自分の記録を直しています</span><button type="button" id="quit">直すのをやめる</button></div>`
+    :mem.records.length||Object.keys(mem.drafts).some(k=>k!=='new')?`<button type="button" class="wide" id="mylist" style="margin-top:14px">残した記録を見る・消す（${mem.records.length}件）</button>`:'';
+  h+=F.filter(([k])=>k!=='why'||d.why).map(([k,l,n,p])=>`<div class="fld"><label for="f-${k}"><span>${l} <small>${n}</small></span><small id="n-${k}"></small></label><textarea class="big" id="f-${k}" data-k="${k}" maxlength="2000" placeholder="${p}">${esc(d[k])}</textarea>${k==='next'?`<p class="tip" id="tip" role="status" hidden>${TIP}</p>`:''}</div>`).join('')
+    +`<div class="fld" id="pbox"></div><details class="auto" id="kbox"><summary><span id="kn"></span><b>変える</b></summary><div id="kl2"></div></details>
+<p class="err" id="rerr" role="alert"></p><div class="bar">${ed?`<button type="button" class="rm" data-rm="r:${mem.cur}">${BIN}削除</button>`:`<button type="button" class="rm" id="wipe" aria-label="書いた内容を全部消す">${BIN}全部消す</button>`}<button type="button" class="btn" id="save">保存</button></div>`;
+  el.innerHTML=h;if(msg)$('rerr').textContent=msg;count();picBox();kindBox()}
+function count(){const d=cur();for(const[k]of F){const f=$('f-'+k);if(f)$('n-'+k).textContent=f.value.length?`${f.value.length}字（目安80字）`:''}$('tip').hidden=!vague($('f-next').value);
+  if($('wipe'))$('wipe').hidden=!(d.where||d.why||d.next||d.photos.length||d.items.length);
+  const a=kinds(d);$('kn').textContent=a.length?`分類：${a.map(i=>IT.get(i)?.name).join('、')}${d.fixed||d.items.length?'':'（自動）'}`:d.where?'分類：なし（このまま保存できます）':'分類：書いた内容から自動で付きます'}
+/* 分類を選び直すための一覧。開かなければ触らなくてよい */
+function kindBox(){const on=kinds(cur()),re=[...new Set([...on,...[...mem.records].reverse().flatMap(r=>r.trainingItemIds)])].slice(0,6),pick=i=>`<button type="button" class="chip" data-pick="${i.id}" aria-pressed="${on.includes(i.id)}">${esc(i.name)}</button>`;
+  $('kl2').innerHTML=`<p class="hint">さがすときの手がかりです。違うときだけ直してください</p><div class="chips">${[...re.map(i=>IT.get(i)),...items.filter(i=>!re.includes(i.id))].map(pick).join('')}</div>`}
+$('rec').addEventListener('toggle',e=>{if(e.target.id==='kbox'&&e.target.open)kindBox()},true);
 let saving=false;
 async function save(force){if(saving)return;
-  const d=cur(),m=miss(d,3);if(m)return step(3);
+  const d=cur();if(!d.where.trim()){$('rerr').textContent='「失敗内容」だけ書いてください';$('f-where').focus();return}
   const who=people(d.where+'\n'+d.why+'\n'+d.next);
   if(who.length&&!force){$('nw').textContent=who.map(x=>'「'+x+'」').join(' ');$('nm').showModal();return}
   const ed=mem.cur!=='new',id=ed?mem.cur:crypto.randomUUID?.()??'r-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
   const before=JSON.stringify(mem);
   saving=true;const ok=await store(m=>{const i=m.records.findIndex(r=>r.id===id),old=m.records[i];
-    const r=clean({...old,id,trainingItemIds:d.items,tagIds:picked(d),where:d.where.trim(),why:d.why.trim(),next:d.next.trim(),photos:d.photos,createdAt:old?.createdAt||today(),updatedAt:today()});
+    const r=clean({...old,id,trainingItemIds:kinds(d),tagIds:picked(d),where:d.where.trim(),why:d.why.trim(),next:d.next.trim(),photos:d.photos,createdAt:old?.createdAt||today(),updatedAt:today()});
     i<0?m.records.push(r):m.records[i]=r;delete m.drafts[m.cur];m.cur='new'});saving=false;
   if(!ok){mem=JSON.parse(before);recDraw('保存できませんでした。書いた内容は残っています。設定から書き出すか、もう一度押してください');return}
-  keep();done={ed,item:d.items[0]};sync();recDraw();scrollTo(0,0);sweep()}
+  keep();done={ed,item:kinds(d)[0]};sync();recDraw();scrollTo(0,0);sweep()}
 function edit(id){const r=mem.records.find(x=>x.id===id);if(!r)return;
-  store(m=>{m.cur=id;m.drafts[id]??={items:[...r.trainingItemIds],where:r.where,why:r.why,next:r.next,photos:r.photos,step:2,tagSel:Object.fromEntries(tags.map(t=>[t.id,r.tagIds.includes(t.id)]))}});
+  store(m=>{m.cur=id;m.drafts[id]??={items:[...r.trainingItemIds],where:r.where,why:r.why,next:r.next,photos:r.photos,fixed:r.trainingItemIds.length>0,tagSel:Object.fromEntries(r.tagIds.map(i=>[i,true]))}});
   done=null;view='form';go('record')}
 
 $('rec').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){put({[k]:e.target.value});count()}});
 $('rec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=cur();
-  if(d.pick){const on=c.items.includes(d.pick);put({items:on?c.items.filter(i=>i!==d.pick):[...c.items,d.pick]});document.querySelectorAll(`[data-pick="${d.pick}"]`).forEach(x=>x.setAttribute('aria-pressed',!on));$('rerr').textContent=''}
-  else if(d.tag){const on=picked(c).includes(d.tag);put({tagSel:{...c.tagSel,[d.tag]:!on}});b.setAttribute('aria-pressed',!on)}
-  else if(d.step)step(+d.step);
+  if(d.pick){const a=kinds(c),on=a.includes(d.pick);put({fixed:true,items:on?a.filter(i=>i!==d.pick):[...a,d.pick]});b.setAttribute('aria-pressed',!on);count()}
+  else if(d.rm)askRm(d.rm);
+  else if(b.id==='wipe'){trash('d:new');scrollTo(0,0)}
   else if(b.id==='save')save();
   else if(b.id==='quit'){drop();sweep();recDraw();scrollTo(0,0)}
-  else if(d.unpic){put({photos:c.photos.filter(x=>x.id!==d.unpic)});picBox();sweep()}
+  else if(d.unpic){put({photos:c.photos.filter(x=>x.id!==d.unpic)});picBox();count();sweep()}
   else if(b.id==='more'){done=null;recDraw();scrollTo(0,0)}
-  else if(b.id==='see'){const i=done.item;Object.assign(S,{q:'',item:i,all:false,o:'all',c:'all'});$('q').value='';saw(i);go('search')}
+  else if(b.id==='see'){const i=done.item;if(i){Object.assign(S,{q:'',item:i,all:false,o:'all',c:'all'});$('q').value='';saw(i);go('search')}else{go('search');ownAll()}}
   else if(b.id==='mylist'){view='list';recDraw();scrollTo(0,0)}
   else if(b.id==='newrec'){view='form';recDraw();scrollTo(0,0)}
   else if(d.open){view='form';if(d.open==='new'){store(m=>m.cur='new');recDraw();scrollTo(0,0)}else edit(d.open)}});
-$('nfix').onclick=()=>{$('nm').close();step(2)};$('ngo').onclick=()=>{$('nm').close();save(true)};
+$('nfix').onclick=()=>{$('nm').close();$('f-where').focus()};$('ngo').onclick=()=>{$('nm').close();save(true)};
+/* 記録の削除は1度たずねる。書きかけはすぐ消し、どちらも5秒間は元に戻せる */
+let rmk=null;
+function askRm(k){if(k[0]==='d')return trash(k);const r=mem.records.find(x=>x.id===k.slice(2));if(!r)return;rmk=k;$('rmt').textContent='「'+(r.where.length>60?r.where.slice(0,60)+'…':r.where)+'」'+(r.photos.length?`と写真${r.photos.length}枚`:'');$('rmd').showModal()}
+$('rmno').onclick=()=>$('rmd').close();
+$('rmgo').onclick=()=>{$('rmd').close();if($('dlg').open){history.replaceState(null,'','#');mine=false;show()}trash(rmk)};
+$('del').onclick=e=>askRm('r:'+e.currentTarget.dataset.id);
 $('edit').onclick=e=>{const id=e.currentTarget.dataset.id;history.replaceState(null,'','#');mine=false;show();edit(id)};
 $('agree').onclick=()=>{store(m=>m.settings.agreedPromiseAt=today());$('prom').close()};
 $('prom').addEventListener('cancel',e=>e.preventDefault());
@@ -581,7 +591,7 @@ $('pc').addEventListener('close',()=>{URL.revokeObjectURL($('pcv').src);$('pcv')
 $('pcno').onclick=()=>$('pc').close();
 $('pcok').onclick=async()=>{const x=shot;if(!x)return;shot=null;$('pc').close();hold.add(x.id);
   try{if(!db)throw 0;await putPics([x])}catch{hold.delete(x.id);return picBox('写真を保存できませんでした。端末の空きを確かめてください')}
-  await put({photos:[...(cur().photos||[]),{id:x.id,w:x.w,h:x.h,n:x.data.byteLength}].slice(0,MAXP)});hold.delete(x.id);picBox()};
+  await put({photos:[...(cur().photos||[]),{id:x.id,w:x.w,h:x.h,n:x.data.byteLength}].slice(0,MAXP)});hold.delete(x.id);picBox();count()};
 
 /* ---- 設定：書き出しと読み込み ---- */
 let inc=null,incS={};
@@ -652,7 +662,7 @@ addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{pass
 addEventListener('contextmenu',e=>{if(e.target.closest?.('.lift'))e.preventDefault()});
 function liftable(root,sel,api){
   root.addEventListener('pointerdown',e=>{
-    const el=e.target.closest(sel);if(!el||e.button||drag||!e.isPrimary)return;
+    const el=e.target.closest(sel);if(!el||e.target.closest('.rm')||e.button||drag||!e.isPrimary)return;
     const id=e.pointerId,x0=e.clientX,y0=e.clientY;let x=x0,y=y0,g=null,box,raf;
     const pos=()=>{g.style.transform=`translate(${x-x0}px,${y-y0}px) scale(1.04)`;api.move(el,x,y)};
     const up=()=>{
@@ -701,12 +711,13 @@ liftable($('rec'),'[data-del]',{scroll:false,
     return{x:b.left+b.width/2-g.width/2,y:b.top+b.height/2-g.height/2,s:.15,done:()=>trash(el.dataset.del)}},
   end(){$('trash').hidden=true;$('trash').classList.remove('near')}});
 function trash(k){const id=k.slice(2),rec=k[0]==='r';let was;
-  store(m=>{was={i:m.records.findIndex(r=>r.id===id),d:m.drafts[id],id};was.r=rec?m.records[was.i]:null;if(rec&&was.i>=0)m.records.splice(was.i,1);delete m.drafts[id];if(m.cur===id)m.cur='new'});
-  sync();recDraw();
-  gone=was;$('tmsg').textContent=rec?'記録を消しました':'下書きを消しました';$('toast').hidden=false;clearTimeout(goneT);goneT=setTimeout(hush,5000)}
+  store(m=>{was={c:m.cur,i:m.records.findIndex(r=>r.id===id),d:m.drafts[id],id};was.r=rec?m.records[was.i]:null;if(rec&&was.i>=0)m.records.splice(was.i,1);delete m.drafts[id];if(m.cur===id)m.cur='new'});
+  sync();tab==='record'?recDraw():draw();
+  gone=was;$('tmsg').textContent=rec?'記録を消しました':id==='new'?'書いた内容を消しました':'直しかけの内容を消しました';$('toast').hidden=false;clearTimeout(goneT);goneT=setTimeout(hush,5000)}
 function hush(){clearTimeout(goneT);if(gone)sweep();gone=null;$('toast').hidden=true}
-$('undo').onclick=()=>{const w=gone;if(!w)return;gone=null;hush();store(m=>{if(w.r&&!m.records.some(r=>r.id===w.id))m.records.splice(Math.min(w.i,m.records.length),0,w.r);if(w.d&&!m.drafts[w.id])m.drafts[w.id]=w.d});sync();tab==='record'?recDraw():draw()};
-$('rec').addEventListener('keydown',e=>{const k=e.target.dataset?.del;if(k&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();trash(k);$('undo').focus()}});
+$('undo').onclick=()=>{const w=gone;if(!w)return;gone=null;hush();store(m=>{if(w.r&&!m.records.some(r=>r.id===w.id))m.records.splice(Math.min(w.i,m.records.length),0,w.r);if(w.d){const n=m.drafts[w.id];/* 消したあとに書き始めていたら、両方の文章を残す */
+  m.drafts[w.id]=n?{...n,...Object.fromEntries(['where','why','next'].map(k=>[k,[w.d[k],n[k]].filter(Boolean).join('\n')])),photos:[...(w.d.photos||[]),...(n.photos||[])].slice(0,3)}:w.d;if(w.c===w.id)m.cur=w.id}});sync();tab==='record'?recDraw():draw()};
+
 
 /* カード詳細：全体と半分の2段に吸い付く。半分からさらに下げると閉じる */
 let sy=0;
@@ -732,7 +743,7 @@ $('dkx').onclick=()=>shut();$('deck').addEventListener('cancel',e=>{e.preventDef
 function deal(item,ids){K={item,ids:ids||find({q:'',item}).map(x=>x.c.id),i:0,st:[],read:ids?K.read:0};busy=false;
   $('dkt').textContent=IT.get(item).name;if(!$('deck').open){$('deck').showModal();document.documentElement.style.overflow='hidden'}face()}
 const side=(c,back)=>`<article class="fc${back?' back':''}"${back?' aria-hidden="true"':' id="fcard"'}><span class="st r">読んだ</span><span class="st l">あとで</span><div class="fci"><div class="top">${lab(c)}${pot(c)}</div>
-<dl><div><dt>どこで</dt><dd>${esc(c.where)}</dd></div><div><dt>なぜ</dt><dd>${esc(c.why||'（まだ書いていません）')}</dd></div><div class="nx"><dt>次は</dt><dd>${esc(c.next||'（まだ書いていません）')}</dd>${c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div></dl>${c.photos?.length?`<div style="margin-bottom:12px">${shots(c)}</div>`:''}${c.source?`<p class="note">出典：${esc(c.source.title)}（確認日 ${esc(c.source.checkedAt.replace(/-/g,'/'))}）${/^https:\/\//.test(c.source.url)?`<br><a href="${esc(c.source.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);word-break:break-all">${esc(c.source.url)}</a>`:''}</p>`:''}</div></article>`;
+<dl>${parts(c,0).map(([l,t,n])=>`<div${n?' class="nx"':''}><dt>${l}</dt><dd>${esc(t)}</dd>${n&&c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div>`).join('')}</dl>${c.photos?.length?`<div style="margin-bottom:12px">${shots(c)}</div>`:''}${c.source?`<p class="note">出典：${esc(c.source.title)}（確認日 ${esc(c.source.checkedAt.replace(/-/g,'/'))}）${/^https:\/\//.test(c.source.url)?`<br><a href="${esc(c.source.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);word-break:break-all">${esc(c.source.url)}</a>`:''}</p>`:''}</div></article>`;
 function face(){
   const C=K.ids.map(i=>cards.find(c=>c.id===i)),c=C[K.i],n=C[K.i+1];
   if(!c){const l=K.ids.filter((_,i)=>K.st[i]==='lt');
