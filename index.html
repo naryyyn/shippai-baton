@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kj+NIGJmJ8aeK6adZEa700yXqFRKmonpDVORnQDY+7I='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a4b9c">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="失敗バトン">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>失敗バトン</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0e1218);--ink:light-dark(#14181f,#f1f4f8);--sub:light-dark(#4a5361,#b4bfcd);
+--line:light-dark(#c3cad4,#3a4554);--card:light-dark(#fff,#19202a);
+--band:light-dark(#0a4b9c,#0b3a78);--blue:light-dark(#0a4b9c,#8fc0ff);--tint:light-dark(#e4eefb,#1b2f4a);
+--org:light-dark(#a84300,#ffab6b);
+--d1:light-dark(#d9a400,#ffd24a);--d2:light-dark(#e06000,#ff8f3d);--d3:light-dark(#b3001b,#ff5a6e);--d0:light-dark(#7a8391,#98a3b2);
+--navs:light-dark(#0a4b9c,#0b3a78);--navr:light-dark(#a84300,#8a3a05);
+--nav:calc(3.8rem + env(safe-area-inset-bottom,0px))}
+:root.rec{--bg:light-dark(#fff8f1,#15110d);--band:light-dark(#a84300,#8a3a05);--blue:light-dark(#a84300,#ffab6b);--tint:light-dark(#fdebdd,#40240f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{font-size:calc(17px*var(--fs,1));overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:1rem/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip;overflow-wrap:anywhere;padding-bottom:calc(var(--nav) + 20px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.in{max-width:760px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+
+header{background:var(--band);color:#fff;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+header .in{display:flex;align-items:center;gap:12px}
+h1{font-size:1.9rem;line-height:1.2;font-weight:800}
+.app{font-size:.85rem;font-weight:700;line-height:1.3}.hd{flex:1}.hd span{font-size:.92rem;margin-left:10px;font-weight:400}
+#gear{flex:none;width:48px;height:48px;border:0;border-radius:10px;background:none;color:#fff;display:grid;place-items:center}
+#gear:focus-visible{outline-color:#ffd24a}
+.find{position:sticky;top:0;margin-top:-1px;z-index:2;background:var(--band);padding-block:12px 14px}
+.box{position:relative}
+#q{width:100%;height:56px;border:0;border-radius:12px;padding:0 60px 0 48px;background:#fff;color:#14181f;font-size:1.05rem;appearance:none;-webkit-appearance:none}
+#q::placeholder{color:#5a6472}#q::-webkit-search-cancel-button{display:none}
+#q:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.box svg{position:absolute;left:14px;top:17px;color:#4a5361;pointer-events:none}
+#clr{position:absolute;right:4px;top:4px;width:48px;height:48px;border:0;background:none;color:#14181f;font-size:1.5rem;line-height:1}
+
+.cat{padding-block:16px;border-bottom:1px solid var(--line)}
+.cat h2{font-size:1.1rem;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:48px;padding:8px 14px;border:0;border-radius:10px;background:var(--tint);color:var(--blue);font-weight:700;line-height:1.35;text-align:left}
+.chip span{font-weight:400;margin-left:6px}
+.wide{display:block;width:100%;min-height:52px;margin-top:20px;border:2px solid var(--blue);border-radius:12px;background:none;color:var(--blue);font-weight:700}
+
+.sel{display:flex;align-items:center;gap:12px;padding-top:14px}
+.sel h2{font-size:1.2rem;line-height:1.35;flex:1}
+.sel button{flex:none;min-height:48px;padding:0 14px;border:2px solid var(--blue);border-radius:10px;background:none;color:var(--blue);font-weight:700}
+.seg{display:flex;border:2px solid var(--blue);border-radius:10px;overflow:hidden;margin-top:12px}
+.seg button{flex:1 1 auto;min-height:48px;padding:0 4px;border:0;background:none;color:var(--blue);font-weight:700;font-size:.9rem}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.seg button:focus-visible{outline-offset:-5px}
+#n{padding-block:14px 10px;font-weight:700}
+
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card:active{background:var(--tint)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.88rem}
+.lab{background:var(--tint);color:var(--blue);font-weight:700;border-radius:6px;padding:2px 8px}
+.pot{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.pot i{width:14px;height:14px;border-radius:50%;background:var(--d0);flex:none}
+.p1 i{background:var(--d1)}.p2 i{background:var(--d2)}.p3 i{background:var(--d3)}
+.card b.t{display:block;font-size:1.05rem;line-height:1.4;margin:8px 0 6px}
+.row{display:flex;gap:10px}
+.row>b{flex:none;width:3.2em;color:var(--blue)}
+.row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hit{display:block;margin-top:6px;font-size:.88rem;color:var(--sub)}
+.none{padding-block:20px}
+.none p{font-size:1.1rem;font-weight:700;margin-bottom:18px}
+.none h3{font-size:1rem;margin-bottom:10px}
+
+nav{position:fixed;inset:auto 0 0;z-index:3;background:var(--bg);border-top:1px solid var(--line);height:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .in{display:flex;height:3.8rem;gap:10px;padding-block:6px}
+nav button{flex:1;border:0;border-radius:10px;background:none;font-weight:800;line-height:1.25}
+nav small{display:block;font-size:.8rem;font-weight:400}
+nav #tabS{color:light-dark(#0a4b9c,#8fc0ff)}nav #tabR{color:var(--org)}
+nav #tabS[aria-current]{background:var(--navs);color:#fff}nav #tabR[aria-current]{background:var(--navr);color:#fff}
+
+dialog{border:0;padding:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overscroll-behavior:none}
+dialog[open]{display:flex;flex-direction:column}
+#dlg{background:none;overflow:hidden}#dlg::backdrop{background:#000a}
+.sheet{height:100%;display:flex;flex-direction:column;background:var(--bg);will-change:transform}
+.half-on .sheet{border-radius:18px 18px 0 0;overflow:hidden}
+#body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))}
+.half-on #body{padding-bottom:calc(50dvh + 5.6rem + env(safe-area-inset-bottom,0px))}
+.dh{background:var(--band);color:#fff;padding-block:env(safe-area-inset-top,0px) 14px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.half-on .dh{padding-top:0}
+#grip{display:grid;place-items:center;width:100%;height:48px;border:0;background:none;touch-action:none}#grip::before{content:"";width:56px;height:6px;border-radius:3px;background:#fffc}
+#grip:focus-visible{outline-color:#ffd24a;outline-offset:-6px}
+.dh h2{font-size:1.4rem;line-height:1.35;outline:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:14px 0;font-size:.92rem}
+dl>div{padding-block:16px;border-bottom:1px solid var(--line)}
+dt{font-weight:800;color:var(--blue);margin-bottom:4px}
+dd{white-space:pre-wrap;font-size:1.12rem;line-height:1.75}
+.nx dd{font-weight:700}
+.note{margin-top:8px;font-size:.88rem;color:var(--sub)}
+.sec{padding-block:16px}.sec h3{font-size:1rem;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+.tags li{border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:.92rem}
+.src a{color:var(--blue);display:inline-block;padding-block:8px;word-break:break-all}
+.foot{position:absolute;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+.foot button{width:100%;min-height:56px;border:0;border-radius:12px;background:var(--band);color:#fff;font-weight:800;font-size:1.05rem}
+.foot .in{display:flex;gap:10px}
+.warn{background:var(--band);color:#fff;padding-bottom:12px;font-size:.88rem;font-weight:700;line-height:1.45}
+.warn p{border-top:1px solid #ffffff66;padding-top:10px}
+.steps{display:flex;gap:6px;list-style:none;margin:16px 0 14px;padding:0}
+.steps li{flex:1;border-top:6px solid var(--line);padding-top:4px;font-size:.88rem;color:var(--sub)}
+.steps .on{border-color:var(--blue);color:var(--blue);font-weight:700}
+.chip[aria-pressed]{border:2px solid transparent}
+.chip[aria-pressed=true]{background:var(--band);color:#fff}
+.chip[aria-pressed=true]::before{content:"✓ "}
+#rec .cat h3{font-size:1rem;margin-bottom:10px}
+#rec h2{font-size:1.25rem;line-height:1.4}
+.fld{margin-top:18px}.fld label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800}
+.fld small{font-size:.85rem;font-weight:400;color:var(--sub)}
+textarea{width:100%;min-height:112px;margin-top:6px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit;font-size:1.05rem;line-height:1.6;resize:vertical;field-sizing:content}
+textarea:focus-visible{outline-offset:0}textarea::placeholder{color:var(--sub);opacity:1}
+.tip{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--tint);font-size:.95rem}
+.err{margin-top:10px;font-weight:700;color:light-dark(#b3001b,#ff8b98)}
+.bar{position:sticky;bottom:var(--nav);display:flex;gap:10px;background:var(--bg);padding-block:12px;margin-top:16px}
+.btn{flex:1;min-height:56px;padding:4px 10px;border:2px solid var(--band);border-radius:12px;background:var(--band);color:#fff;font-weight:800;font-size:1.05rem}
+.btn.b2{background:none;border-color:var(--blue);color:var(--blue)}
+.editing{display:flex;align-items:center;gap:12px;margin-top:14px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--tint);font-weight:700}
+.editing span{flex:1}.editing button{min-height:48px;border:0;background:none;color:var(--blue);font-weight:700;text-decoration:underline}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--blue);cursor:pointer}
+.done{padding-block:36px 20px;text-align:center}.done svg{color:var(--blue)}
+.done h2{margin:14px 0 8px}.done .btn{display:block;width:100%;margin-top:14px}
+.half{background:var(--tint);border-radius:6px;padding:2px 8px;font-size:.88rem}
+dialog.pop{width:min(520px,calc(100% - 32px));height:fit-content;max-height:calc(100dvh - 32px);margin:auto;border-radius:16px;overflow-y:auto}
+dialog.pop[open]{display:block}dialog.pop::backdrop{background:#000a}
+.pp{padding:22px 18px}.pp h2{font-size:1.3rem;line-height:1.45;margin-bottom:10px}.pp h3{font-size:1.05rem;margin:22px 0 6px}
+.pp .btn{display:block;width:100%;margin-top:12px}.pp input[type=file]{width:100%;min-height:48px;margin-top:8px}
+.pp .word{font-size:1.15rem;font-weight:800;margin-block:10px}
+body,header,.find,.warn,nav,nav button{transition:background-color .2s,color .2s}
+.lift{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;font-weight:700;line-height:1.4}
+.lrow>span{flex:1}.lrow small{display:block;font-size:.88rem;font-weight:400;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow i{flex:none;width:20px;height:12px;border-block:3px solid var(--sub);opacity:.7}
+.lrow em{font-style:normal;font-size:.85rem;color:var(--blue)}
+.rlist{position:relative}.sorting>.lrow:not(.hole){transition:transform .15s}
+.hole{border:2px dashed var(--blue)!important;background:none!important;box-shadow:none}.hole>*{visibility:hidden}
+.ghost{opacity:.9;position:fixed;z-index:9;margin:0;pointer-events:none;will-change:transform;box-shadow:0 14px 34px #0007;border-color:var(--blue)}
+.line{position:absolute;left:0;right:0;top:-3px;height:6px;border-radius:3px;background:var(--blue);pointer-events:none;opacity:0}
+.trash{position:fixed;z-index:8;left:50%;bottom:calc(var(--nav) + 14px);width:min(320px,calc(100% - 32px));height:92px;margin-left:calc(min(320px,100% - 32px)/-2);display:grid;place-items:center;align-content:center;gap:4px;border:3px dashed var(--sub);border-radius:18px;background:var(--bg);color:var(--ink);font-weight:800;transition:background-color .15s,color .15s,transform .15s}
+.trash.near{background:light-dark(#b3001b,#c4152f);border-color:#fff;color:#fff;transform:scale(1.06)}
+.toast{position:fixed;z-index:7;left:16px;right:16px;bottom:calc(var(--nav) + 12px);max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:12px;background:light-dark(#14181f,#f1f4f8);color:light-dark(#fff,#14181f);font-weight:700}
+.toast span{flex:1}.toast button{min-height:48px;padding:0 16px;border:0;border-radius:8px;background:light-dark(#fff,#14181f);color:light-dark(#14181f,#fff);font-weight:800}
+.hint{font-size:.9rem;color:var(--sub);margin-block:2px 12px}
+#deck{background:var(--bg);overflow:hidden}
+.dk{height:100%;display:flex;flex-direction:column}
+.dkh{background:var(--band);color:#fff;padding-top:env(safe-area-inset-top,0px)}.dkh .in{display:flex;align-items:center;gap:10px;min-height:64px}
+.dkh h2{flex:1;font-size:1.15rem;line-height:1.35}.dkh button{flex:none;width:48px;height:48px;border:0;background:none;font-size:1.7rem;line-height:1}
+.pile{position:relative;flex:1;width:100%;max-width:640px;margin:16px auto 8px}
+.fc{position:absolute;inset:0 16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 3px 12px #0003;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fc.back{transform:scale(.95) translateY(12px);opacity:.6}.fc.up{box-shadow:0 18px 44px #0007}
+.fci{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px;touch-action:pan-y}
+.fci .top{margin-bottom:4px}.fci dl>div{padding-block:12px}.fci dl>div:last-child{border:0}
+.st{position:absolute;top:18px;padding:4px 16px;border-radius:10px;font-size:1.5rem;font-weight:800;color:#fff;opacity:0;pointer-events:none;z-index:1}
+.st.r{left:18px;background:#0a4b9c}.st.l{right:18px;background:#4a5361}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;min-height:30px;padding-inline:16px;font-weight:700;font-size:.9rem}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--sub)}.dots .rd{background:var(--blue);border-color:var(--blue)}.dots .now{border-color:var(--blue);transform:scale(1.35)}.dots .lt{background:var(--sub)}
+.dkb{display:flex;gap:10px;padding-block:8px calc(12px + env(safe-area-inset-bottom,0px))}
+.fin{flex:1;display:grid;align-content:center;text-align:center;gap:14px}.fin h2{font-size:1.6rem;line-height:1.45;outline:0}.fin .btn{flex:none;width:100%}
+.tg{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:8px;font-weight:700}.tg span{flex:1}.tg small{display:block;font-weight:400;font-size:.88rem;color:var(--sub);line-height:1.5}
+.tg input{flex:none;width:28px;height:28px;accent-color:var(--navs)}
+#hap{position:fixed;left:-99px;top:0;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,::before{transition:none!important}}
+.nag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px;padding:12px;border-radius:12px;background:var(--tint);font-weight:700}
+.nag p{flex:1 1 100%}.nag button{flex:1;min-height:48px;border:2px solid var(--blue);border-radius:10px;background:none;color:var(--blue);font-weight:700}.nag .go{background:var(--band);border-color:var(--band);color:#fff}
+.how{margin:14px 0 4px;padding:0 0 0 1.6em}.how li{padding-block:6px;font-weight:700}.how small{display:block;font-weight:400;font-size:.9rem;color:var(--sub)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="hd"><p class="app">失敗バトン</p><h1 id="h1">さがす<span>訓練の前に読む</span></h1></div>
+<button type="button" id="gear" aria-label="設定"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2"/><path stroke-width="3" d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M19.4 4.6l-2.8 2.8M7.4 16.6l-2.8 2.8"/></svg></button></div></header>
+<div class="warn" id="warn" hidden><div class="in"><p>住所・事案番号・傷病者・建物名・人名は書かない</p></div></div>
+<div class="find" id="find"><div class="in"><div class="box">
+<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l6 6"/></svg>
+<input id="q" type="search" placeholder="例：さんれん、送水、焦り" aria-label="訓練項目やことばで探す" autocomplete="off" autocorrect="off" enterkeyhint="search">
+<button id="clr" type="button" aria-label="入力を消す" hidden>×</button>
+</div></div></div>
+
+<main class="in">
+<p class="err" id="nosave" role="alert" hidden>この画面では記録を端末に保存できません。設定から書き出して、内容を残してください。</p>
+<div class="nag" id="newv" role="status" hidden><p>新しい版があります</p><button type="button" class="go" id="newgo">更新する</button></div>
+<div class="nag" id="nag" role="status" hidden><p id="nagt"></p><button type="button" class="go" id="naggo">書き出す</button><button type="button" id="nagx">あとで</button></div>
+<div class="nag" id="brow" hidden><p>ここはSafariです。書いた記録は、ホーム画面のアプリには移りません</p><button type="button" class="go" id="browgo">ホーム画面に追加する方法</button></div>
+<section id="rec" hidden></section>
+<div id="sea">
+<div id="home"></div>
+<div id="res" hidden>
+<div class="sel"><h2 id="ttl"></h2><button id="back" type="button">項目へもどる</button></div>
+<div class="seg" id="fo" role="group" aria-label="記録の種類"></div>
+<div class="seg" id="fc" role="group" aria-label="場面"></div>
+<p id="n" role="status"></p>
+<div id="list"></div>
+<div class="bar" id="pre" hidden><button type="button" class="btn" id="read"></button></div>
+</div>
+</div>
+</main>
+
+<nav aria-label="画面の切り替え"><div class="in">
+<button type="button" id="tabS" aria-current="page">さがす<small>訓練の前</small></button>
+<button type="button" id="tabR">のこす<small>訓練のあと</small></button>
+</div></nav>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="sheet" id="sheet"><div class="dh" id="dh"><button type="button" id="grip" aria-label="半分・全体の切り替え"></button><div class="in"><h2 id="dt" tabindex="-1"></h2></div></div><div id="body"></div></div><div class="foot"><div class="in"><button type="button" id="edit" hidden>直す</button><button type="button" id="close">一覧にもどる</button></div></div></dialog>
+<dialog id="deck" aria-labelledby="dkt"><div class="dk"><div class="dkh"><div class="in"><h2 id="dkt"></h2><button type="button" id="dkx" aria-label="とじる">×</button></div></div><div id="dkm" style="display:contents"></div></div></dialog>
+<div class="trash" id="trash" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>ここで離すと消します</div>
+<div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button type="button" id="undo">元に戻す</button></div>
+<label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+<dialog id="prom" class="pop" aria-labelledby="ph"><div class="pp"><h2 id="ph">失敗は、渡せば力になる</h2><p>このアプリの約束は1つです。</p><p class="word">書いた人を責めない。</p><p>失敗を書いた人は、次の誰かを守った人です。</p><button type="button" class="btn" id="agree">約束して始める</button></div></dialog>
+<dialog id="inst" class="pop" aria-labelledby="ih"><div class="pp"><h2 id="ih">ホーム画面に追加して使ってください</h2><p>追加すると、電波がなくても開けて、記録も消えにくくなります。</p>
+<ol class="how"><li>アドレス欄の右の「…」を押し、「共有」を選ぶ<small>共有ボタン（四角から上向きの矢印）が見えているときは、それを押します</small></li><li>「ホーム画面に追加」を押す<small>見当たらないときは、下へ送るか「もっと見る」を押します</small></li><li>「Webアプリとして開く」をオンにする</li><li>「追加」を押し、ホーム画面の「失敗バトン」から開く</li></ol>
+<p class="note">Safariとホーム画面のアプリでは、記録の保存場所が別です。記録はホーム画面のアプリで書いてください。</p><button type="button" class="btn b2" id="instx">今は見るだけにする</button></div></dialog>
+<dialog id="nm" class="pop" aria-labelledby="nh"><div class="pp"><h2 id="nh">人の名前が入っていないか確かめてください</h2><p>気になったことば</p><p class="word" id="nw"></p><button type="button" class="btn" id="nfix">もどって直す</button><button type="button" class="btn b2" id="ngo">名前ではないので保存する</button></div></dialog>
+<dialog id="set" class="pop" aria-labelledby="sh"><div class="pp"><h2 id="sh">設定</h2><p id="sinfo"></p><p class="note" id="sper"></p>
+<h3 id="fsl">文字の大きさ</h3><div class="seg" id="fss" role="group" aria-labelledby="fsl"></div>
+<label class="tg"><span>公開事例を表示する</span><input type="checkbox" id="opub"></label>
+<label class="tg"><span>振動の手応えを試す<small>iPhoneの非公式な方法です。動かないこともあります。</small></span><input type="checkbox" id="ohap"></label>
+<h3>書き出し</h3><p>自分の記録と設定を、JSONファイルに保存します。機種変更とバックアップに使います。iPhoneでは、出てきた画面で「“ファイル”に保存」を選びます。</p><button type="button" class="btn" id="exp">書き出す</button>
+<div id="expm" role="status"></div><div id="expt" hidden><textarea id="expa" readonly aria-label="書き出した内容"></textarea><button type="button" class="btn b2" id="expc">内容をコピーする</button></div>
+<h3>読み込み</h3><p>書き出したファイルを選ぶと、中身を確かめてから戻せます。</p><input type="file" id="imp" accept=".json,application/json" aria-label="読み込むファイル">
+<details><summary>コピーした内容を貼り付けて読み込む</summary><textarea id="impa" aria-label="貼り付ける内容"></textarea><button type="button" class="btn b2" id="impb">貼り付けた内容を確かめる</button></details>
+<div id="impm" role="status"></div><button type="button" class="btn" id="impg" hidden>読み込む</button>
+<button type="button" class="btn b2" id="setx" style="margin-top:26px">とじる</button></div></dialog>
+
+<!-- 初期データ：設計図8章・9章のJSONを文言を変えずに組み込んだもの -->
+<script type="application/json" id="data">{"trainingItems": [{"id": "R01", "category": "救助", "name": "降下（懸垂降下・壁面進入）", "aliases": ["降下", "懸垂", "下降器", "壁面進入", "ディフィカルトエッジ"]}, {"id": "R02", "category": "救助", "name": "登はん（ロープ登はん）", "aliases": ["登はん", "登攀", "応用登はん", "ロープ登り"]}, {"id": "R03", "category": "救助", "name": "高所救助", "aliases": ["高所", "訓練塔", "吊り下げ"]}, {"id": "R04", "category": "救助", "name": "低所救助（立坑・マンホール）", "aliases": ["低所", "立坑", "マンホール", "縦穴"]}, {"id": "R05", "category": "救助", "name": "宙吊り救助", "aliases": ["宙吊り", "縛帯", "縛着"]}, {"id": "R06", "category": "救助", "name": "ロープ結索・撤収", "aliases": ["結索", "撤収", "ビレイ", "メインロープ", "ロープ回収", "ロープ投げ"]}, {"id": "R07", "category": "救助", "name": "ロープ発射機", "aliases": ["発射機", "発射体"]}, {"id": "R08", "category": "救助", "name": "救助資器材の取扱い", "aliases": ["資器材", "エンジンカッター", "投下ボンベ", "そく止弁", "油圧"]}, {"id": "F01", "category": "消火", "name": "ホース延長", "aliases": ["延長", "ホース", "展張", "分岐", "結合"]}, {"id": "F02", "category": "消火", "name": "放水・筒先操作", "aliases": ["放水", "筒先", "ノズル", "管槍", "シャットオフ"]}, {"id": "F03", "category": "消火", "name": "送水・機関操作", "aliases": ["送水", "機関操作", "機関員", "ポンプ", "圧力"]}, {"id": "F04", "category": "消火", "name": "屋根上・てい上放水", "aliases": ["屋根上", "てい上", "はしご上"]}, {"id": "L01", "category": "はしご", "name": "三連はしご（架てい・登降）", "aliases": ["三連", "三連はしご", "架てい", "降梯", "登梯", "横さん"]}, {"id": "L02", "category": "はしご", "name": "かぎ付きはしご", "aliases": ["かぎ付き", "かぎはしご"]}, {"id": "E01", "category": "救急", "name": "ストレッチャー操作", "aliases": ["ストレッチャー", "搬出", "搬入", "前脚"]}, {"id": "E02", "category": "救急", "name": "救急資器材・車両点検", "aliases": ["救急点検", "資器材点検", "防振架台", "ファスナー"]}, {"id": "W01", "category": "水難", "name": "泳法（河川）", "aliases": ["泳法", "アグレッシブスイミング", "ディフェンシブスイミング", "河川", "中州"]}, {"id": "W02", "category": "水難", "name": "潜水・水中検索", "aliases": ["潜水", "水中検索", "ジャックステイ", "フィン"]}, {"id": "B01", "category": "呼吸器", "name": "空気呼吸器（着装・残圧管理）", "aliases": ["呼吸器", "空呼", "残圧", "面体", "警報"]}, {"id": "S01", "category": "安全管理・体調", "name": "体調管理・熱中症対策", "aliases": ["熱中症", "体調", "水分補給", "睡眠"]}, {"id": "S02", "category": "安全管理・体調", "name": "訓練披露・見学者の安全", "aliases": ["披露", "見学者", "総合防災訓練", "展示"]}, {"id": "S03", "category": "安全管理・体調", "name": "大会・審査会に向けた訓練", "aliases": ["救助大会", "審査会", "タイム", "操法"]}], "tags": [{"id": "T01", "group": "cause", "name": "手順の誤り", "keywords": ["手順", "順番", "誤った"]}, {"id": "T02", "group": "cause", "name": "焦り・急ぎ", "keywords": ["焦", "急", "慌て", "急かされ"]}, {"id": "T03", "group": "cause", "name": "慣れ・気の緩み", "keywords": ["慣れ", "緩み", "油断", "終わった"]}, {"id": "T04", "group": "cause", "name": "初めて・経験不足", "keywords": ["初めて", "経験", "未熟"]}, {"id": "T05", "group": "cause", "name": "確認不足", "keywords": ["確認", "見ていな", "確かめ"]}, {"id": "T06", "group": "cause", "name": "資器材の劣化", "keywords": ["古い", "老朽", "劣化"]}, {"id": "T07", "group": "cause", "name": "資器材の性能・構造の理解不足", "keywords": ["仕様", "構造", "性能", "能力"]}, {"id": "T08", "group": "cause", "name": "装備の装着不良", "keywords": ["締め", "装着", "外れ"]}, {"id": "T09", "group": "cause", "name": "連携・伝達不足", "keywords": ["連携", "伝達", "説明", "合図", "聞き"]}, {"id": "T10", "group": "cause", "name": "体調・睡眠不足", "keywords": ["体調", "睡眠", "寝不足", "疲れ"]}, {"id": "T11", "group": "cause", "name": "足場・天候", "keywords": ["雨", "濡れ", "滑", "足場", "風"]}, {"id": "T12", "group": "cause", "name": "自分の力量の見誤り", "keywords": ["力量", "大丈夫", "まだ", "過信"]}, {"id": "H01", "group": "hazard", "name": "転落", "keywords": ["転落", "落ちかけ", "踏み外"]}, {"id": "H02", "group": "hazard", "name": "落下物", "keywords": ["落下", "落とし"]}, {"id": "H03", "group": "hazard", "name": "ホース・筒先の暴れ", "keywords": ["暴れ", "あおられ", "破裂", "裂け"]}, {"id": "H04", "group": "hazard", "name": "流される", "keywords": ["流され"]}, {"id": "H05", "group": "hazard", "name": "打撲・挟まれ", "keywords": ["ぶつけ", "挟ま", "打"]}, {"id": "H06", "group": "hazard", "name": "熱中症", "keywords": ["熱中症", "暑"]}, {"id": "H07", "group": "hazard", "name": "横転・滑落", "keywords": ["横転", "滑り落ち"]}, {"id": "P01", "group": "phase", "name": "準備", "keywords": ["準備", "点検", "前"]}, {"id": "P02", "group": "phase", "name": "実施中", "keywords": []}, {"id": "P03", "group": "phase", "name": "撤収", "keywords": ["撤収", "片付け", "回収"]}], "cards": [{"id": "C001", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "軽傷", "trainingItemIds": ["R01"], "tagIds": ["T01", "T05", "H01", "P02"], "where": "屋上（高さ約4.5m）からの降下訓練で、降下姿勢をとった瞬間にバランスを崩し、体が後ろへ倒れて転落しかけた。ロープを握っていたため落ちずに済んだ。", "why": "降下の手順と資機材の扱いを誤った。安全管理担当の確認も足りなかった。", "next": "体重を預ける前に、安全管理担当と一緒に確保と姿勢を声に出して確かめる。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例23H0026（令和5年8月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2023/0026/23H0026.pdf", "checkedAt": "2026-12-23"}}, {"id": "C002", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["R05"], "tagIds": ["T01", "T02", "T04", "H02", "P02"], "where": "宙吊りの要救助者に縛帯を縛着している途中で、縛帯を地上へ落としかけた。同じ活動は初めてだった。", "why": "縛帯を資機材降下用ロープから外してから縛着しようとした。宙吊りでの縛着は難しく、早くしなければという焦りもあった。", "next": "縛帯は縛着が終わるまで降下用ロープから外さない。初めての活動は、先に地上で手順を通しておく。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例19H0022（平成31年2月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2019/0022/19H0022.pdf", "checkedAt": "2026-12-23"}}, {"id": "C003", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "軽傷", "trainingItemIds": ["R06", "R03"], "tagIds": ["T01", "T03", "T05", "H02", "P03"], "where": "高所救助の想定が終わり、塔の上でビレイロープを引き揚げて結索を解いた瞬間、たるんだメインロープの重みで端末が手から抜け、下の隊員に当たりかけた。", "why": "撤収の手順を誤り、落下物への配慮と安全確認が足りなかった。想定が終わった気の緩みもあった。", "next": "撤収も訓練のうちと考え、結索を解く前に下へ「落下注意」と声をかけ、ロープの重みを手で受けられる状態にしてから解く。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例23H0055（令和5年11月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2023/0055/23H0055.pdf", "checkedAt": "2026-12-23"}}, {"id": "C004", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "軽傷", "trainingItemIds": ["L01", "R03"], "tagIds": ["T09", "T11", "H01", "P02"], "where": "雨の中、三連はしごで要救助者を介添えして降ろす訓練で、要救助者が一段多く足を下ろして転落しかけた。救助者が体を支えて防いだ。", "why": "降りる前の説明が足りなかった。雨ではしごが滑りやすくなっていた。", "next": "降下の前に「一段ずつ、合図で下ろす」と要救助者に伝え、雨の日は一段ごとに声で合わせる。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例23H0059（令和5年1月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2023/0059/23H0059.pdf", "checkedAt": "2026-12-23"}}, {"id": "C005", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "軽傷", "trainingItemIds": ["R02", "S01"], "tagIds": ["T10", "T04", "H06", "P02"], "where": "初任科生が応用登はん訓練の途中で熱中症の症状が出て、指導者の指示で訓練を抜けた。", "why": "前の晩の暑さで寝不足だった。訓練の前と途中に水分をとっていなかった。体調が悪いのに、抜けるのを恥ずかしいと思って続けた。", "next": "自分の体調を管理し、続けるのが難しいときは申し出る。隊員同士でお互いに気を配る。", "nextIsSuggestion": false, "source": {"title": "消防ヒヤリハットデータベース 事例12H0037（平成24年8月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2012/2912/12H0037.pdf", "checkedAt": "2026-12-23"}}, {"id": "C006", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["R07", "S02"], "tagIds": ["T07", "T02", "H02", "P01"], "where": "総合防災訓練の披露で、ロープ発射機の発射体が着弾箇所のブルーシート2枚を突き抜け、模擬建物の裏に落ちた。直前まで見学者がいた場所だった。", "why": "発射機の能力を把握しておらず、着弾箇所の強度も足りなかった。事前の習熟と準備訓練が不十分で、焦りもあった。", "next": "披露の前に同じ条件で試射し、着弾点の裏側まで立入禁止の範囲を決めてから撃つ。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例16H0279（平成27年1月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2016/3651/16H0279.pdf", "checkedAt": "2026-12-23"}}, {"id": "C007", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "軽傷", "trainingItemIds": ["R04", "R08"], "tagIds": ["T01", "T07", "T02", "P02"], "where": "立坑救助訓練で投下用の空気ボンベのそく止弁を開けたところ、ボンベが回転した。隊員が押さえ込み、周りの人がけがをする寸前だった。", "why": "そく止弁を開けすぎた。開け方がボンベにどう影響するかを知らなかった。焦りもあった。", "next": "投下ボンベは固定してから、弁を少しずつ開ける。開ける前に周りの人を離す。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例17H0057（平成28年9月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2017/3984/17H0057.pdf", "checkedAt": "2026-12-23"}}, {"id": "C008", "origin": "public", "kind": "case", "context": "訓練", "level": "事故", "potential": "軽傷", "trainingItemIds": ["R01", "R04"], "tagIds": ["T01", "T04", "H05", "P02"], "where": "高さ約7mの訓練塔で、低所の要救助者へ下降器を使って壁面進入するとき、姿勢と下降器の操作を誤って体が振られ、塔の鉄骨に額をぶつけた。ディフィカルトエッジでの降下は初めてだった。", "why": "降下姿勢と下降器の扱いが適切でなく、危険を予測できていなかった。", "next": "訓練の前に危険箇所を予測して全員で共有する。焦らないよう声をかけてから始める。", "nextIsSuggestion": false, "source": {"title": "消防ヒヤリハットデータベース 事例23I0009（令和5年11月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2023/0085/23I0009.pdf", "checkedAt": "2026-12-23"}}, {"id": "C009", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["F02", "F01"], "tagIds": ["T06", "H03", "P01"], "where": "50mmホース2本で放水訓練中（送水圧0.8MPa）、放口の雌金具から約10cmのところでホースが突然裂けた。けが人はいなかった。", "why": "平成7年度に取得した古いホースを高い圧力で使った。起こりうる危険を認識していなかった。", "next": "訓練の前にホースの製造年と点検記録を確かめ、古いホースは高圧の訓練に使わない。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例09H0255（平成21年4月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2009/2399/09H0255.pdf", "checkedAt": "2026-12-23"}}, {"id": "C010", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["F04", "F02"], "tagIds": ["T11", "T09", "T02", "H01", "H03"], "where": "車庫の波トタン屋根の上で放水中、圧力を上げたときにホースにあおられて足を滑らせ、屋根から落ちかけた。補助の隊員は伝令で離れていた。", "why": "放水で濡れた不安定な足場で、圧力を急に上げた。ホースを押さえる人がおらず、役割分担と連携が足りなかった。焦りもあった。", "next": "補助者が離れるときは放水を止めるか圧力を下げる。圧力を上げるのは筒先員の「よし」を聞いてから。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例16H0007（平成26年7月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2016/3380/16H0007.pdf", "checkedAt": "2026-12-23"}}, {"id": "C011", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["F01", "F03"], "tagIds": ["T01", "T02", "T04", "T06", "H03"], "where": "65mmホースに分岐金具を付けて予備送水した瞬間、ホースが破裂し、分岐金具ごと飛ばされた。送水の前に、指導者から早く送水するよう急かされていた。", "why": "手順に誤りがあり、機関員の経験も浅かった。急かされた焦りと、ホースの老朽化が重なった。", "next": "送水は「結合よし」「送水はじめ」の声を確かめてから、圧力をゆっくり上げる。急かされても確認は飛ばさない。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例18H0063（平成29年6月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2018/0063/18H0063.pdf", "checkedAt": "2026-12-23"}}, {"id": "C012", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["F03", "F02"], "tagIds": ["T01", "T04", "H03"], "where": "機関操作に手間取り、放水員の予想より高い圧力で送水してしまい、放水員が転倒した。管槍を手放していれば暴れて二次災害になるおそれがあった。", "why": "機関操作の技術が未熟で、手順を誤った。", "next": "機関員は送水の前に目標の圧力を声に出して伝え、放水員の構えを見てから上げる。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例23H0022（令和5年8月、消防団の放水訓練）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2023/0022/23H0022.pdf", "checkedAt": "2026-12-23"}}, {"id": "C013", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["F04", "L01"], "tagIds": ["T07", "T04", "T09", "H01", "P03"], "where": "三連はしごの上で放水した後、筒先のシャットオフバルブに体が触れ、思いがけず放水が始まって体勢を崩した。はしごの上部の固定と筒先ベルトで転落を防げた。", "why": "シャットオフバルブだけを閉じ、流量の設定は放水時のままだった。てい上放水の経験が少なく、注意点の共有も足りなかった。", "next": "放水を終えたらシャットオフに加えて流量も閉じる。てい上放水の前に、使うノズルの止め方をその場で確かめる。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例23H0065（令和5年11月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2023/0065/23H0065.pdf", "checkedAt": "2026-12-23"}}, {"id": "C014", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "軽傷", "trainingItemIds": ["L01"], "tagIds": ["T05", "T11", "H01"], "where": "雨の中の建物火災想定訓練で、放水したCAFSの泡が三連はしごの横さんに付き、降りるときに足を踏み外して落ちかけた。", "why": "足元への注意が足りなかった。", "next": "泡を使った後のはしごは、降りる前に横さんを確かめ、三点支持でゆっくり降りる。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例15H0064（平成27年11月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2015/3246/15H0064.pdf", "checkedAt": "2026-12-23"}}, {"id": "C015", "origin": "public", "kind": "case", "context": "点検", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["E02", "E01"], "tagIds": ["T07", "T05", "T02", "H07", "P01"], "where": "救急車の入れ替えの後、ストレッチャーを出そうとして、防振架台との固定ファスナーが掛かっていないことに気づいた。傾斜地なら滑り落ちるおそれがあった。", "why": "新しい車両はファスナーだけで固定する構造なのに、以前の車両のつもりでいた。思い込みと、確認を急いだことが重なった。", "next": "車両や資器材が変わったら、固定の仕組みを全員で実物を見ながら確かめる。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例23H0049（令和5年11月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2023/0049/23H0049.pdf", "checkedAt": "2026-12-23"}}, {"id": "C016", "origin": "public", "kind": "case", "context": "現場", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["E01"], "tagIds": ["T05", "T02", "T09", "H07"], "where": "病院で救急車から傷病者を降ろすとき、ストレッチャーの前脚のロックが十分でないまま引き出し、頭側が急に下がって横転しかけた。隊長は病院の人に説明していて、最後の確認をしていなかった。", "why": "前脚のロックを確かめなかった。早く離れようとする焦りでいつもより速く動かし、荷物にも気を取られた。隊員同士の連携も足りなかった。", "next": "引き出す前に「前脚ロックよし」を声に出して確かめ合う。訓練でも同じ声かけを省かない。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例19H0018（平成31年1月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2019/0018/19H0018.pdf", "checkedAt": "2026-12-23"}}, {"id": "C017", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["W01"], "tagIds": ["T12", "T11", "H04"], "where": "河川で約30m先の中州へ泳いで向かう訓練中、流れが速くて進めず、泳ぎ方を切り替えるのが遅れて約100m下流へ流された。", "why": "自分の力量と、川の流れの変化を見誤った。切り替えの判断が遅れた。", "next": "泳ぎ出す前に「ここまで来たら切り替える」目印と、流されたときに岸へ上がる場所を決めておく。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例15H0061（平成27年7月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2015/3243/15H0061.pdf", "checkedAt": "2026-12-23"}}, {"id": "C018", "origin": "public", "kind": "case", "context": "訓練", "level": "ヒヤリハット", "potential": "死亡", "trainingItemIds": ["W02"], "tagIds": ["T08", "T04", "T02", "H04", "P01"], "where": "経験の浅い水難救助隊員が、川での水中検索訓練中に右足のフィンが外れ、流されかけた。後方のボート隊に助けられた。", "why": "フィンの締め付けと確認が不十分だった。フィンキックの訓練も知識も足りず、焦りもあった。", "next": "入水の前に、バディ同士でフィンのストラップを引いて確かめ合う。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例17H0033（平成28年12月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2017/3960/17H0033.pdf", "checkedAt": "2026-12-23"}}, {"id": "C019", "origin": "public", "kind": "case", "context": "現場", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["B01"], "tagIds": ["T12", "T04"], "where": "火災で屋内に進入して間もなく、隊員の空気呼吸器の警報が鳴り、その隊員がパニックになった。進入時の残圧は20MPaだった。", "why": "空気呼吸器を着けたときの自分の空気消費量を知らなかった。パニックになったときの対処を身につけていなかった。", "next": "訓練で重い作業をしたときの自分の消費量を測り、警報が鳴ったときの動きを繰り返し練習しておく。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例15H0069（平成27年5月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2015/3251/15H0069.pdf", "checkedAt": "2026-12-23"}}, {"id": "C020", "origin": "public", "kind": "case", "context": "現場", "level": "ヒヤリハット", "potential": "重傷", "trainingItemIds": ["B01"], "tagIds": ["T05", "T12", "T02"], "where": "トンネル内の車両火災で、濃い煙の中を検索している途中に残圧が下がり、警報が鳴った。避難連絡通路から退避できた。", "why": "進入時は確かめたが、検索中に残圧を確かめなかった。重い作業と緊張で消費が増えたのに「まだ時間はある」と判断した。", "next": "検索中は区切りごとに、残圧を声に出して隊員同士で確かめる。", "nextIsSuggestion": true, "source": {"title": "消防ヒヤリハットデータベース 事例16H0310（平成22年5月）", "url": "https://internal.fdma.go.jp/hiyarihatto/pdf/2016/3681/16H0310.pdf", "checkedAt": "2026-12-23"}}, {"id": "C021", "origin": "public", "kind": "case", "context": "訓練", "level": "事故", "potential": "重傷", "trainingItemIds": ["L02"], "tagIds": ["H01"], "where": "かぎ付きはしごで訓練塔の3階から4階へ移る訓練で、登っている途中の職員が高さ約8.5mから転落し、重傷を負った。", "why": "通知の時点では、原因は管轄の消防本部が調査中とされている。", "next": "消防庁は、訓練時における安全管理マニュアルなどをもとに、訓練の安全管理体制を改めて徹底するよう求めている。", "nextIsSuggestion": false, "source": {"title": "消防庁通知「訓練時における安全管理の徹底について」（令和5年11月14日 消防参第299号・消防消第403号）", "url": "https://internal.fdma.go.jp/hiyarihatto/juyo/R051114.pdf", "checkedAt": "2026-12-23"}}, {"id": "C022", "origin": "public", "kind": "case", "context": "訓練", "level": "事故", "potential": "死亡", "trainingItemIds": ["R06", "R03"], "tagIds": ["H01"], "where": "救助訓練で、ロープを投げるときに訓練塔の筋交いに接触し、約7mの高さから転落して亡くなった。", "why": "報告書では、裁判で安全配慮義務が争われた事例として紹介されている。", "next": "高い所での動作は、確保をとってから行う。報告書は「安全の確認無くして消防活動はあり得ない」という考え方を引いている。", "nextIsSuggestion": true, "source": {"title": "警防活動時及び訓練時における安全管理に係る検討会 報告書（平成24年3月）", "url": "https://internal.fdma.go.jp/hiyarihatto/juyo/h2403_safe_management.pdf", "checkedAt": "2026-12-23"}}, {"id": "C023", "origin": "public", "kind": "trend", "context": "訓練", "level": "傾向", "potential": "不明", "trainingItemIds": ["S03"], "tagIds": ["T02", "T03", "T12"], "where": "東京消防庁が訓練・演習中のけが100件（平成16年1月〜19年10月）を調べたところ、出場訓練や審査会に向けた訓練で、速さを求めて無理をした例がほとんどだった。", "why": "原因は急な負荷・急な動作が48件で最も多かった。心理面では、油断・不注意（46.5%）と焦り・急ぎ（40.4%）が多かった。", "next": "「安全・確実が原則、さらに迅速に」を合言葉にする。疲れや違和感を早めに言える雰囲気をつくる。", "nextIsSuggestion": false, "source": {"title": "東京消防庁『消防技術安全所報』第45号「心理的要因及び環境・状況に関する要因からみた消防活動及び訓練・演習時における隊員の受傷事故の原因に関する検証」（平成20年）", "url": "https://www.tfd.metro.tokyo.lg.jp/content/safetyreport/000006045.pdf", "checkedAt": "2026-12-23"}}]}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=i=>document.getElementById(i);
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* 読みがな：初期データの別名は漢字が中心なので、「さんれん」などで引くための補助。初期データとは分けて持つ */
+const YOMI={
+R01:'こうか けんすいこうか かこうき へきめんしんにゅう',R02:'とうはん ろーぷとうはん おうようとうはん ろーぷのぼり',
+R03:'こうしょきゅうじょ くんれんとう つりさげ',R04:'ていしょきゅうじょ たてこう たてあな',R05:'ちゅうづりきゅうじょ ちゅうずり ばくたい ばくちゃく',
+R06:'ろーぷけっさく てっしゅう ろーぷかいしゅう ろーぷなげ',R07:'ろーぷはっしゃき はっしゃたい',R08:'きゅうじょしきざい とうかぼんべ そくしべん ゆあつ',
+F01:'ほーすえんちょう てんちょう ぶんき けつごう',F02:'ほうすい つつさきそうさ かんそう',F03:'そうすい きかんそうさ きかんいん あつりょく',
+F04:'やねうえほうすい ていじょうほうすい はしごじょう',L01:'さんれんはしご 三連梯子 かてい とうこう とうてい こうてい よこさん',L02:'かぎつきはしご かぎ付き梯子',
+E01:'すとれっちゃーそうさ はんしゅつ はんにゅう まえあし ぜんきゃく',E02:'きゅうきゅうしきざい しゃりょうてんけん ぼうしんかだい',
+W01:'えいほう かせん なかす',W02:'せんすい すいちゅうけんさく',B01:'くうきこきゅうき くうこ ちゃくそう ざんあつかんり めんたい けいほう',
+S01:'たいちょうかんり ねっちゅうしょう すいぶんほきゅう すいみん',S02:'くんれんひろう けんがくしゃ そうごうぼうさいくんれん てんじ',S03:'きゅうじょたいかい しんさかい そうほう',
+T01:'てじゅんのあやまり',T02:'あせり いそぎ',T03:'なれ きのゆるみ',T04:'はじめて けいけんぶそく',T05:'かくにんぶそく',T06:'しきざいのれっか',T07:'せいのう こうぞう りかいぶそく',
+T08:'そうちゃくふりょう',T09:'れんけい でんたつぶそく',T10:'たいちょう すいみんぶそく',T11:'あしば てんこう',T12:'りきりょうのみあやまり',
+H01:'てんらく',H02:'らっかぶつ',H03:'ほーす つつさきのあばれ',H04:'ながされる',H05:'だぼく はさまれ',H06:'ねっちゅうしょう',H07:'おうてん かつらく',
+P01:'じゅんび',P02:'じっしちゅう',P03:'てっしゅう'};
+
+/* 全角半角・大文字小文字（NFKC）と、かなをそろえる */
+const kana=s=>s.normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const norm=s=>kana(s).replace(/[\s・、。「」（）()]/g,'');
+const grams=s=>{const g=new Set;for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g};
+const words=id=>(YOMI[id]||'').split(' ').filter(Boolean).map(norm);
+
+const items=D.trainingItems.map(x=>({...x,n:norm(x.name),al:[...x.aliases.map(norm),...words(x.id),norm(x.category)]}));
+const tags=D.tags.map(x=>({...x,n:norm(x.name),al:words(x.id)}));
+const IT=new Map(items.map(x=>[x.id,x])),TG=new Map(tags.map(x=>[x.id,x]));
+/* 公開事例の新しさは、出典名に書かれた最初の和暦の年月から読む */
+const when=c=>{if(c.createdAt)return +c.createdAt.replace(/\D/g,'').slice(0,8);
+  const m=c.source?.title.match(/(令和|平成)(\d+|元)年(?:(\d+)月)?/);return m?((m[1]==='令和'?2018:1988)+(m[2]==='元'?1:+m[2]))*100+ +(m[3]||0):0};
+const prep=c=>{const t=norm(c.where+'\n'+c.why+'\n'+c.next);return{...c,t,g:grams(t),w:when(c)}};
+const PUB=D.cards.map(prep),pubIds=new Set(D.cards.map(c=>c.id.toLowerCase()));
+let cards=PUB;
+
+/* ---- 保存：端末の中（IndexedDB）だけ。外へは送らない ----
+   records：記録を1件ずつ。kv の state：設定・下書き・記録の並び順 */
+const DB='shippai-baton',OLD='shippai-baton:v1';
+const blank=()=>({records:[],settings:{lastTab:'search',lastExportAt:null,agreedPromiseAt:null,recentTrainingItemIds:[],fontScale:1,showPublicCases:true,haptic:false},reads:{},drafts:{},cur:'new'});
+let mem=blank(),canSave=true,db=null,wrote=new Map,chain=Promise.resolve(true);
+const bc='BroadcastChannel'in window?new BroadcastChannel(DB):null;
+const shape=(o,recs)=>{const b=blank();return{...b,...o,settings:{...b.settings,...o.settings,...prefs(o.settings)},records:recs.map(clean).filter(Boolean)}};
+const openDB=()=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),6000),r=indexedDB.open(DB,1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('records',{keyPath:'id'});r.result.createObjectStore('kv')};
+  r.onsuccess=()=>{clearTimeout(t);const d=r.result;d.onversionchange=()=>d.close();ok(d)};r.onerror=()=>{clearTimeout(t);no(r.error)}});
+const ended=t=>new Promise((ok,no)=>{t.oncomplete=()=>ok();t.onabort=t.onerror=()=>no(t.error)});
+async function read(){
+  const t=db.transaction(['records','kv']),a=t.objectStore('records').getAll(),k=t.objectStore('kv').get('state');await ended(t);
+  wrote=new Map(a.result.map(r=>[r.id,JSON.stringify(r)]));
+  const m=new Map(a.result.map(r=>[r.id,r])),st=k.result;
+  if(!st&&!m.size){try{const o=JSON.parse(localStorage.getItem(OLD));if(o)return shape(o,o.records||[])}catch{}return blank()}
+  const{order=[],...o}=st||{};return shape(o,[...order.filter(i=>m.has(i)).map(i=>m.get(i)),...a.result.filter(r=>!order.includes(r.id))])}
+async function write(json){
+  const{records,...o}=JSON.parse(json),t=db.transaction(['records','kv'],'readwrite'),R=t.objectStore('records'),next=new Map(records.map(r=>[r.id,JSON.stringify(r)])),end=ended(t);
+  for(const r of records)if(wrote.get(r.id)!==next.get(r.id))R.put(r);
+  for(const i of wrote.keys())if(!next.has(i))R.delete(i);
+  t.objectStore('kv').put({...o,order:records.map(r=>r.id)},'state');await end;wrote=next;bc?.postMessage(1)}
+/* 画面にはすぐ反映し、端末への書き込みは順番に行う。書けたかどうかを返す。
+   iPhoneは裏に回った間に接続を切ることがあるので、失敗したら1回だけつなぎ直す */
+function store(fn){fn(mem);const json=JSON.stringify(mem);
+  return chain=chain.then(async()=>{
+    if(db)for(let i=0;i<2;i++)try{await write(json);canSave=true;$('nosave').hidden=true;return true}catch{try{db=await openDB()}catch{break}}
+    canSave=false;$('nosave').hidden=false;return false})}
+const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+/* 読み込んだデータは、決めた項目だけを取り出す（名前や出典の欄が混ざっても捨てる） */
+function clean(r){
+  if(!r||typeof r!=='object'||!/^[A-Za-z0-9-]{8,64}$/.test(r.id)||pubIds.has(String(r.id).toLowerCase()))return null;
+  const st=v=>typeof v==='string'?v.slice(0,2000):'',dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:today(),ids=(a,m)=>Array.isArray(a)?[...new Set(a)].filter(i=>m.has(i)):[];
+  const t=ids(r.trainingItemIds,IT);if(!t.length||!st(r.where).trim())return null;
+  return{id:r.id,origin:'mine',kind:'case',context:['訓練','現場','点検'].includes(r.context)?r.context:'訓練',level:'自分の記録',potential:['軽傷','重傷','死亡'].includes(r.potential)?r.potential:'不明',
+    trainingItemIds:t,tagIds:ids(r.tagIds,TG),where:st(r.where),why:st(r.why),next:st(r.next),nextIsSuggestion:false,createdAt:dt(r.createdAt),updatedAt:dt(r.updatedAt),
+    readCount:Number.isInteger(r.readCount)&&r.readCount>=0?r.readCount:0,lastReadAt:typeof r.lastReadAt==='string'?r.lastReadAt.slice(0,30):null}}
+const SCALE=[[1,'標準'],[1.15,'大きい'],[1.3,'最大']];
+function prefs(x){x=x||{};const o={};
+  if(Array.isArray(x.recentTrainingItemIds))o.recentTrainingItemIds=[...new Set(x.recentTrainingItemIds)].filter(i=>IT.has(i)).slice(0,5);
+  if('fontScale'in x)o.fontScale=SCALE.some(a=>a[0]===x.fontScale)?x.fontScale:1;
+  for(const k of['showPublicCases','haptic'])if(typeof x[k]==='boolean')o[k]=x[k];return o}
+/* 新しく書いた記録を先に並べる（同じ日なら後から書いたものが先） */
+function sync(){cards=[...mem.records.map(prep).reverse(),...(mem.settings.showPublicCases?PUB:[])];document.documentElement.style.setProperty('--fs',mem.settings.fontScale);homeDraw()}
+
+/* 0 訓練項目名 → 1 別名 → 2 タグ → 3 本文 */
+function hit(c,q){
+  const its=c.trainingItemIds.map(i=>IT.get(i)),tg=c.tagIds.map(i=>TG.get(i));let x;
+  if(x=its.find(i=>i.n.includes(q)))return[0,'訓練項目「'+x.name+'」'];
+  if(x=its.find(i=>i.al.some(a=>a.includes(q))))return[1,'訓練項目「'+x.name+'」'];
+  if(x=tg.find(i=>i.n.includes(q)||i.al.some(a=>a.includes(q))))return[2,'タグ「'+x.name+'」'];
+  if(c.t.includes(q))return[3,'本文'];
+  if(q.length>4){const g=[...grams(q)];if(g.filter(k=>c.g.has(k)).length/g.length>=.7)return[3,'本文（近いことば）']}
+  return null}
+
+function find(s){
+  const qs=kana(s.q).split(/\s+/).map(norm).filter(Boolean),out=[];
+  for(const c of cards){
+    if(s.item&&!c.trainingItemIds.includes(s.item))continue;
+    let r=0,why='',ok=true;
+    for(const q of qs){const h=hit(c,q);if(!h){ok=false;break}if(!why||h[0]>r){r=h[0];why=h[1]}}
+    if(ok)out.push({c,r,why})}
+  return out.sort((a,b)=>a.r-b.r||(b.c.origin==='mine')-(a.c.origin==='mine')||b.c.w-a.c.w)}
+
+/* 結果がないときの「近い訓練項目」：読みと名前の2文字一致が多い順 */
+function near(q){const g=[...grams(norm(q))];
+  const sc=i=>Math.max(...[i.n,...i.al].map(a=>{const h=grams(a);return g.filter(k=>h.has(k)).length*2/((g.length+h.size)||1)}));
+  const cnt=i=>cards.filter(c=>c.trainingItemIds.includes(i.id)).length;
+  return items.map(i=>[sc(i),cnt(i),i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]).slice(0,3).map(x=>x[2])}
+
+const S={q:'',item:'',all:false,o:'all',c:'all'};
+const O=[['all','すべて'],['mine','自分の記録'],['public','公開事例']],C=[['all','全場面'],['訓練','訓練中'],['現場','現場'],['点検','点検']];
+const P={'軽傷':1,'重傷':2,'死亡':3};
+const half=c=>c.origin==='mine'&&!c.why&&!c.next?'<span class="half">書きかけ</span>':'';
+const pot=c=>c.origin==='mine'&&c.potential==='不明'?half(c):`<span class="pot p${P[c.potential]||0}"><i></i>${c.potential==='不明'?'程度不明':'想定 '+esc(c.potential)}</span>`;
+const lab=c=>`<span class="lab">${c.origin==='mine'?'自分の記録':'公開事例'}</span>`;
+const names=c=>c.trainingItemIds.map(i=>esc(IT.get(i).name)).join('、');
+const chip=(i,n)=>`<button type="button" class="chip" data-item="${i.id}">${esc(i.name)}${n==null?'':`<span>${n}件</span>`}</button>`;
+
+const homeDraw=()=>{const re=mem.settings.recentTrainingItemIds;
+$('home').innerHTML=(re.length?`<section class="cat"><h2>最近見た訓練</h2>${re.length>1?'<p class="hint">長押しすると並べ替えられます</p>':''}<div class="rlist" id="rl">${re.map(i=>`<button type="button" class="lrow lift" data-item="${i}"><span>${esc(IT.get(i).name)}</span><i aria-hidden="true"></i></button>`).join('')}<div class="line"></div></div></section>`:'')+[...new Set(items.map(i=>i.category))].map(k=>`<section class="cat"><h2>${esc(k)}</h2><div class="chips">${
+  items.filter(i=>i.category===k).map(i=>chip(i,cards.filter(c=>c.trainingItemIds.includes(i.id)).length)).join('')}</div></section>`).join('')
+  +`<button type="button" class="wide" id="all">すべてのカードを見る（${cards.length}件）</button>`};
+
+function draw(){
+  const on=!!(S.q.trim()||S.item||S.all);
+  $('home').hidden=on;$('res').hidden=!on;$('clr').hidden=!S.q;
+  if(!on)return;
+  const nr=S.item?find({q:'',item:S.item}).length:0;$('pre').hidden=!nr;$('read').textContent=`この訓練の前に読む（${nr}件）`;
+  $('ttl').textContent=S.item?IT.get(S.item).name:S.q.trim()?'「'+S.q.trim()+'」':'すべてのカード';
+  for(const[id,a,k]of[['fo',O,'o'],['fc',C,'c']])$(id).innerHTML=a.map(([v,t])=>`<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${t}</button>`).join('');
+  const base=find(S),r=base.filter(({c})=>(S.o==='all'||c.origin===S.o)&&(S.c==='all'||c.context===S.c));
+  $('n').textContent=r.length+'件';
+  $('list').innerHTML=r.length?r.map(({c,r:k,why})=>`<button type="button" class="card" data-card="${c.id}"><span class="top">${lab(c)}${pot(c)}</span><b class="t">${names(c)}</b>
+<span class="row"><b>どこで</b><span>${esc(c.where)}</span></span><span class="row"><b>なぜ</b><span>${esc(c.why||'（まだ書いていません）')}</span></span><span class="row"><b>次は</b><span>${esc(c.next||'（まだ書いていません）')}</span></span>${
+  k>1?`<span class="hit">${esc(why)}に一致</span>`:''}</button>`).join('')
+  :base.length?`<div class="none"><p>${S.o==='mine'?'自分の記録はまだありません。訓練のあと、のこすタブで記録できます':'この絞り込みに合うカードはありません。'}</p><button type="button" class="wide" data-reset>絞り込みを外す（${base.length}件）</button></div>`
+  :`<div class="none"><p>この訓練の失敗はまだありません。訓練のあと、のこすタブで記録できます</p><h3>近い訓練項目</h3><div class="chips">${near(S.q).map(i=>chip(i)).join('')}</div></div>`}
+
+/* 最近見た訓練：新しい項目は先頭へ。すでにある項目は、並べ替えた順を守るため動かさない */
+function saw(i){if(mem.settings.recentTrainingItemIds.includes(i))return;store(m=>{const a=m.settings.recentTrainingItemIds;if(!a.includes(i))m.settings.recentTrainingItemIds=[i,...a].slice(0,5)});homeDraw()}
+function home(){Object.assign(S,{q:'',item:'',all:false,o:'all',c:'all'});$('q').value='';draw();scrollTo(0,0)}
+
+/* カード詳細：URLの #c001 と連動させ、iPhoneの「戻る」操作でも閉じられるようにする */
+let mine=false,last=null;
+function show(){
+  const rd=location.hash.match(/^#read-(\w+)$/i),ri=rd&&IT.get(rd[1].toUpperCase());
+  if(ri&&find({q:'',item:ri.id}).length){if(!$('deck').open)deal(ri.id);return}
+  if($('deck').open){$('deck').close();document.documentElement.style.overflow=''}
+  const c=cards.find(x=>'#'+x.id.toLowerCase()===location.hash.toLowerCase()),d=$('dlg');
+  if(!c){mine=false;if(d.open){d.close();document.documentElement.style.overflow='';last?.isConnected&&last.focus({preventScroll:true})}return}
+  const G={cause:'原因',hazard:'危険の種類',phase:'場面'},u=c.source&&/^https:\/\//.test(c.source.url)?c.source.url:'';
+  $('dt').innerHTML=names(c);$('body').innerHTML=`<div class="in">
+<div class="meta">${lab(c)}<span>${esc(c.context)}${c.origin==='mine'?'・'+esc(c.createdAt.replace(/-/g,'/')):'・'+esc(c.level)}</span>${pot(c)}</div>
+<dl><div><dt>どこで失敗したか</dt><dd>${esc(c.where)}</dd></div><div><dt>なぜ失敗したか</dt><dd>${esc(c.why||'（まだ書いていません）')}</dd></div>
+<div class="nx"><dt>次は、どうするか</dt><dd>${esc(c.next||'（まだ書いていません）')}</dd>${c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div></dl>
+${c.tagIds.length?`<section class="sec"><h3>タグ</h3><ul class="tags">${c.tagIds.map(i=>TG.get(i)).map(t=>`<li>${G[t.group]}：${esc(t.name)}</li>`).join('')}</ul></section>`:''}
+${c.source?`<section class="sec src"><h3>出典</h3><p>${esc(c.source.title)}</p>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:''}<p class="note">確認日：${esc(c.source.checkedAt.replace(/-/g,'/'))}　公開資料の要約で、原文の転載ではありません</p></section>`:''}</div>`;
+  $('edit').hidden=c.origin!=='mine';$('edit').dataset.id=c.id;if(!d.open){d.showModal();snap(0,innerHeight)}document.documentElement.style.overflow='hidden';$('body').scrollTop=0;$('dt').focus({preventScroll:true})}
+function shut(){if(mine){mine=false;history.back()}else{history.replaceState(null,'','#');show()}}
+
+$('q').addEventListener('input',e=>{S.q=e.target.value;S.all=false;draw()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()});
+$('clr').onclick=()=>{S.q=$('q').value='';draw();$('q').focus()};
+$('back').onclick=home;$('tabS').onclick=()=>{if(tab==='record')go('search');else home()};$('tabR').onclick=()=>go('record');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='all'){S.all=true;draw();scrollTo(0,0)}
+  else if(d.item){Object.assign(S,{item:d.item,q:'',all:false,o:'all',c:'all'});$('q').value='';saw(d.item);draw();scrollTo(0,0)}
+  else if(d.f){S[d.f]=d.v;draw();document.querySelector(`[data-f="${d.f}"][data-v="${d.v}"]`).focus()}
+  else if('reset'in d){S.o=S.c='all';draw()}
+  else if(d.card){last=b;mine=true;location.hash=d.card.toLowerCase()}});
+$('close').onclick=shut;$('dlg').addEventListener('cancel',e=>{e.preventDefault();shut()});
+addEventListener('hashchange',show);
+
+/* ---- のこす画面 ---- */
+let tab='search',done=null,view='form';
+function go(t,quiet){tab=t;const r=t==='record';if(!r){done=null;view='form'}
+  document.documentElement.classList.toggle('rec',r);
+  $('h1').innerHTML=r?'のこす<span>訓練のあとに書く</span>':'さがす<span>訓練の前に読む</span>';
+  $('warn').hidden=$('rec').hidden=!r;$('find').hidden=$('sea').hidden=r;
+  $(r?'tabR':'tabS').setAttribute('aria-current','page');$(r?'tabS':'tabR').removeAttribute('aria-current');
+  if(!quiet){store(m=>m.settings.lastTab=t);scrollTo(0,0)}
+  r?recDraw():draw()}
+
+const F=[['where','どこで失敗したか','必須','例：三連はしごを降りるとき、横さんで足を滑らせた'],['why','なぜ失敗したか','任意','例：泡が付いていたのに足元を見ていなかった'],['next','次は、どうするか','任意','例：降りる前に横さんを手で確かめる']];
+const fresh=()=>({items:[],where:'',why:'',next:'',tagSel:{},step:1});
+const cur=()=>({...fresh(),...mem.drafts[mem.cur]});
+const put=o=>store(m=>{m.drafts[m.cur]={...fresh(),...m.drafts[m.cur],...o}});
+const drop=()=>store(m=>{delete m.drafts[m.cur];m.cur='new'});
+
+/* タグの候補：8章の keywords が本文にあれば出す。1文字で誤って当たりやすいものは、候補に出すだけで選ばない */
+const WEAK=new Set(['前','打','急','風','まだ']);
+function guess(d){const t=(d.where+'\n'+d.why+'\n'+d.next).normalize('NFKC').replace(/救急/g,''),on=[],maybe=[];
+  for(const g of tags){const h=g.keywords.filter(k=>t.includes(k));if(h.length)(h.some(k=>!WEAK.has(k))?on:maybe).push(g.id)}
+  return{on,maybe}}
+const picked=d=>{const g=guess(d);return tags.filter(t=>d.tagSel[t.id]??g.on.includes(t.id)).map(t=>t.id)};
+
+/* 「気をつける」「注意する」だけかどうか */
+const vague=s=>{const t=s.normalize('NFKC').replace(/[\s、。,.!！]/g,'');
+  return !!t&&/(気を?(つけ|付け)|注意|意識)/.test(t)&&!t.replace(/気を?(つけ|付け)|注意|意識|十分に?|充分に?|しっかり|もっと|よく|必ず|ちゃんと|次回?|今度|から|こそ|は|を|に|て|する|した|します|しよう|していく|し|ようにする?|よう|やる|る|たい|ます|と思う/g,'')};
+const TIP='何を、いつ確かめるかを書くと、次の人が動きやすくなります';
+
+/* 人の呼び方さがし。「横さん」「患者さん」「小隊長」など、名前でないものは除く */
+function people(s){const out=new Set,t=s.normalize('NFKC');
+  const ok=/(横|皆|患者|看護師|医者|医師|隊員|家族|住民|見学者|職員|大勢|沢山|お客|お母|お父|子供|子ども|奥)$/,role=/(^|[のがはをにでと、。\s])?(小|中|大|分|副|正|総|救助|救急|救助隊|救急隊|消防|消防隊|警防|指揮|指揮隊|消火|消火隊|はしご|はしご隊|水難救助|特別救助|高度救助|当直|現場|警備|予防|庶務|団|各)$/;
+  for(const m of t.matchAll(/([一-龠々ァ-ヶー]{1,6}|[〇○]{1,4}|[A-Za-z]{1,8})(さん|くん|君|ちゃん|氏(?!名))/g))if(!ok.test(m[1]))out.add(m[0]);
+  for(const m of t.matchAll(/(?:^|[^ぁ-ん])([ぁ-ん]{2,6})(さん|くん|ちゃん)(?=[がのはをにとも、。\s]|$)/g))if(!/(たく|みな|よこ|かんじゃ|おきゃく|おかあ|おとう|おく)$/.test(m[1]))out.add(m[1]+m[2]);
+  for(const m of t.matchAll(/([一-龠々]{1,6}|[ァ-ヶー]{2,8}|[〇○]{1,4})(隊長|係長|課長|署長|所長|部長|士長|司令補|司令|主任|主査|班長|教官|先輩)/g))if(!role.test(m[1]))out.add(m[0]);
+  return[...out]}
+
+const STEP=['訓練項目','内容','タグ'];
+function recDraw(msg){
+  const d=cur(),ed=mem.cur!=='new',el=$('rec');
+  if(done){el.innerHTML=`<div class="done"><svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="36" cy="36" r="32"/><path d="M22 37l10 10 19-21"/></svg>
+<h2 tabindex="-1" id="rh">${done.ed?'直しました':'残しました'}</h2><p>次にこの訓練を探す人に、このカードが表示されます</p><button type="button" class="btn" id="more">続けて記録する</button><button type="button" class="btn b2" id="see">さがすタブで見る</button></div>`;$('rh').focus({preventScroll:true});return}
+  if(view==='list'){const wip=Object.entries(mem.drafts).filter(([k,x])=>k==='new'?x.items?.length||x.where||x.why||x.next:mem.records.some(r=>r.id===k));
+    const row=(k,open,t,sub,lab)=>`<button type="button" class="lrow lift" data-open="${open}" data-del="${k}"><span>${lab?`<em>${lab}</em> `:''}${t}<small>${esc(sub)}</small></span><i aria-hidden="true"></i></button>`,nm=a=>(a||[]).map(i=>esc(IT.get(i)?.name||'')).join('、')||'訓練項目はまだ';
+    const rows=wip.map(([k,x])=>row('d:'+k,k,nm(x.items),x.where||'（まだ書いていません）',k==='new'?'下書き':'直している途中')).join('')+[...mem.records].reverse().map(r=>row('r:'+r.id,r.id,nm(r.trainingItemIds),r.where)).join('');
+    el.innerHTML=`<div class="sel"><h2 tabindex="-1" id="rh">残した記録</h2><button type="button" id="newrec">書く画面へ</button></div><p class="hint" style="margin-top:8px">${rows?'タップで直す。長押しで運ぶと消せます':''}</p>${rows||'<p style="font-weight:700">記録はまだありません。1件目を残してみましょう</p>'}`;return}
+  const pick=i=>`<button type="button" class="chip" data-pick="${i.id}" aria-pressed="${d.items.includes(i.id)}">${esc(i.name)}</button>`;
+  let h=ed?`<div class="editing"><span>自分の記録を直しています</span><button type="button" id="quit">やめる</button></div>`:'';
+  h+=`<ol class="steps">${STEP.map((t,i)=>`<li${i+1===d.step?' class="on" aria-current="step"':''}>${i+1} ${t}</li>`).join('')}</ol>`;
+  if(d.step===1){
+    if(!ed&&(mem.records.length||Object.keys(mem.drafts).some(k=>k!=='new')))h=`<button type="button" class="wide" id="mylist" style="margin-top:14px">残した記録を見る（${mem.records.length}件）</button>`+h;
+    const re=[...new Set([...mem.records].reverse().flatMap(r=>r.trainingItemIds))].slice(0,5).map(i=>IT.get(i));
+    h+=`<h2 tabindex="-1" id="rh">どの訓練でしたか（複数えらべます）</h2>${re.length?`<section class="cat"><h3>最近使った項目</h3><div class="chips">${re.map(pick).join('')}</div></section>`:''}`
+    +[...new Set(items.map(i=>i.category))].map(k=>`<section class="cat"><h3>${esc(k)}</h3><div class="chips">${items.filter(i=>i.category===k).map(pick).join('')}</div></section>`).join('')
+    +`<p class="err" id="rerr" role="alert"></p><div class="bar"><button type="button" class="btn" data-step="2">次へ</button></div>`}
+  else if(d.step===2){
+    h+=`<h2 tabindex="-1" id="rh">${d.items.map(i=>esc(IT.get(i)?.name||'')).join('、')}</h2>`+F.map(([k,l,n,p])=>`<div class="fld"><label for="f-${k}"><span>${l} <small>${n}</small></span><small id="n-${k}"></small></label><textarea id="f-${k}" data-k="${k}" maxlength="2000" placeholder="${p}">${esc(d[k])}</textarea>${k==='next'?`<p class="tip" id="tip" role="status" hidden>${TIP}</p>`:''}</div>`).join('')
+    +`<p class="err" id="rerr" role="alert"></p><div class="bar"><button type="button" class="btn b2" data-step="1">もどる</button><button type="button" class="btn" data-step="3">次へ</button></div>`}
+  else{
+    const g=guess(d),on=picked(d),first=tags.filter(t=>g.on.includes(t.id)||g.maybe.includes(t.id)||d.tagSel[t.id]),rest=tags.filter(t=>!first.includes(t));
+    const tg=t=>`<button type="button" class="chip" data-tag="${t.id}" aria-pressed="${on.includes(t.id)}">${esc(t.name)}</button>`;
+    h+=`<h2 tabindex="-1" id="rh">タグを確かめて保存</h2><p>${first.length?'書いた内容から選びました。違うものはタップで外せます。':'タグはなくても保存できます。'}</p><div class="chips" style="margin-top:14px">${first.map(tg).join('')}</div>
+<details id="more-t"><summary>ほかのタグから選ぶ</summary><div class="chips">${rest.map(tg).join('')}</div></details>
+<dl>${F.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(d[k].trim()||'（まだ書いていません）')}</dd></div>`).join('')}</dl><p class="err" id="rerr" role="alert"></p>
+<div class="bar"><button type="button" class="btn b2" data-step="2">もどる</button><button type="button" class="btn" id="save">保存</button></div>`}
+  el.innerHTML=h;if(msg)$('rerr').textContent=msg;if(d.step===2)count()}
+function count(){for(const[k]of F){const v=$('f-'+k).value;$('n-'+k).textContent=v.length?`${v.length}字（目安80字）`:''}$('tip').hidden=!vague($('f-next').value)}
+const miss=(d,to)=>to>1&&!d.items.length?[1,'訓練項目を1つ選んでください']:to>2&&!d.where.trim()?[2,'「どこで失敗したか」だけ書いてください']:null;
+function step(n){const m=miss(cur(),n);put({step:m?m[0]:n});recDraw(m?.[1]);
+  if(m)$('rerr').scrollIntoView({block:'center'});else{scrollTo(0,0);$('rh').focus({preventScroll:true})}}
+let saving=false;
+async function save(force){if(saving)return;
+  const d=cur(),m=miss(d,3);if(m)return step(3);
+  const who=people(d.where+'\n'+d.why+'\n'+d.next);
+  if(who.length&&!force){$('nw').textContent=who.map(x=>'「'+x+'」').join(' ');$('nm').showModal();return}
+  const ed=mem.cur!=='new',id=ed?mem.cur:crypto.randomUUID?.()??'r-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+  const before=JSON.stringify(mem);
+  saving=true;const ok=await store(m=>{const i=m.records.findIndex(r=>r.id===id),old=m.records[i];
+    const r=clean({...old,id,trainingItemIds:d.items,tagIds:picked(d),where:d.where.trim(),why:d.why.trim(),next:d.next.trim(),createdAt:old?.createdAt||today(),updatedAt:today()});
+    i<0?m.records.push(r):m.records[i]=r;delete m.drafts[m.cur];m.cur='new'});saving=false;
+  if(!ok){mem=JSON.parse(before);recDraw('保存できませんでした。書いた内容は残っています。設定から書き出すか、もう一度押してください');return}
+  keep();done={ed,item:d.items[0]};sync();recDraw();scrollTo(0,0)}
+function edit(id){const r=mem.records.find(x=>x.id===id);if(!r)return;
+  store(m=>{m.cur=id;m.drafts[id]??={items:[...r.trainingItemIds],where:r.where,why:r.why,next:r.next,step:2,tagSel:Object.fromEntries(tags.map(t=>[t.id,r.tagIds.includes(t.id)]))}});
+  done=null;view='form';go('record')}
+
+$('rec').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){put({[k]:e.target.value});count()}});
+$('rec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=cur();
+  if(d.pick){const on=c.items.includes(d.pick);put({items:on?c.items.filter(i=>i!==d.pick):[...c.items,d.pick]});document.querySelectorAll(`[data-pick="${d.pick}"]`).forEach(x=>x.setAttribute('aria-pressed',!on));$('rerr').textContent=''}
+  else if(d.tag){const on=picked(c).includes(d.tag);put({tagSel:{...c.tagSel,[d.tag]:!on}});b.setAttribute('aria-pressed',!on)}
+  else if(d.step)step(+d.step);
+  else if(b.id==='save')save();
+  else if(b.id==='quit'){drop();recDraw();scrollTo(0,0)}
+  else if(b.id==='more'){done=null;recDraw();scrollTo(0,0)}
+  else if(b.id==='see'){const i=done.item;Object.assign(S,{q:'',item:i,all:false,o:'all',c:'all'});$('q').value='';saw(i);go('search')}
+  else if(b.id==='mylist'){view='list';recDraw();scrollTo(0,0)}
+  else if(b.id==='newrec'){view='form';recDraw();scrollTo(0,0)}
+  else if(d.open){view='form';if(d.open==='new'){store(m=>m.cur='new');recDraw();scrollTo(0,0)}else edit(d.open)}});
+$('nfix').onclick=()=>{$('nm').close();step(2)};$('ngo').onclick=()=>{$('nm').close();save(true)};
+$('edit').onclick=e=>{const id=e.currentTarget.dataset.id;history.replaceState(null,'','#');mine=false;show();edit(id)};
+$('agree').onclick=()=>{store(m=>m.settings.agreedPromiseAt=today());$('prom').close()};
+$('prom').addEventListener('cancel',e=>e.preventDefault());
+
+/* ---- 設定：書き出しと読み込み ---- */
+let inc=null,incS={};
+const info=()=>{$('sinfo').textContent=`自分の記録：${mem.records.length}件　前回の書き出し：${mem.settings.lastExportAt?mem.settings.lastExportAt.replace(/-/g,'/'):'まだありません'}`};
+$('gear').onclick=()=>{inc=null;for(const i of['expm','impm'])$(i).textContent='';$('expt').hidden=$('impg').hidden=true;$('imp').value=$('impa').value='';info();opts();keep(true);$('set').showModal()};
+const opts=()=>{const s=mem.settings;$('fss').innerHTML=SCALE.map(([v,t])=>`<button type="button" data-fs="${v}" aria-pressed="${s.fontScale===v}">${t}</button>`).join('');$('opub').checked=s.showPublicCases;$('ohap').checked=s.haptic};
+const redraw=()=>{sync();tab==='record'?recDraw():draw()};
+$('fss').onclick=e=>{const v=+e.target.closest('button')?.dataset.fs;if(!v)return;store(m=>m.settings.fontScale=v);sync();opts();$('fss').querySelector('[aria-pressed=true]').focus()};
+$('opub').onchange=e=>{const v=e.target.checked;store(m=>m.settings.showPublicCases=v);redraw()};
+$('ohap').onchange=e=>{const v=e.target.checked;store(m=>m.settings.haptic=v);buzz()};
+$('setx').onclick=()=>$('set').close();
+const exported=()=>{store(m=>m.settings.lastExportAt=today());info()};
+$('exp').onclick=async()=>{
+  const text=JSON.stringify({app:'shippai-baton',version:1,exportedAt:today(),records:mem.records,settings:{...mem.settings,lastExportAt:today()}},null,2),name=`shippai-baton-${today().replace(/-/g,'')}.json`;
+  const copy=t=>{$('expa').value=text;$('expt').hidden=false;$('expm').textContent=t};
+const done=()=>{exported();nag();$('expm').textContent=`${name} を書き出しました（${mem.records.length}件）`};
+  /* iPhoneは共有シート → 「“ファイル”に保存」。共有できない端末ではダウンロードする */
+  const f=new File([text],name,{type:'application/json'});
+  if(ios&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return done()}catch(e){if(e.name==='AbortError'){$('expm').textContent='書き出しをやめました。';return}return copy('共有シートを開けませんでした。下の内容をコピーして、メモなどに残してください。')}
+  try{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);done()}
+  catch{copy('ファイルを保存できませんでした。下の内容をコピーして、メモなどに残してください。')}};
+$('expc').onclick=async()=>{try{await navigator.clipboard.writeText($('expa').value);exported();$('expm').textContent='コピーしました。メモなどに貼り付けて残してください。'}catch{$('expa').focus();$('expa').select();$('expm').textContent='下の内容を長押しして、コピーしてください。'}};
+function check(text){inc=null;$('impg').hidden=true;let o;
+  try{o=JSON.parse(text)}catch{}
+  if(!o||o.app!=='shippai-baton'||!Array.isArray(o.records)){$('impm').textContent='失敗バトンの書き出しファイルではないため、読み込めません。';return}
+  const m=new Map(o.records.map(clean).filter(Boolean).map(r=>[r.id,r])),bad=o.records.length-m.size,have=new Set(mem.records.map(r=>r.id)),over=[...m.keys()].filter(i=>have.has(i)).length;
+  inc=[...m.values()];incS=prefs(o.settings);
+  $('impm').textContent=inc.length?`${inc.length}件あります。新しく足す：${inc.length-over}件、同じ記録をファイルの内容に戻す：${over}件。ファイルにない今の記録は残ります。文字の大きさなどの設定もファイルの内容に戻します。${bad?`読めない記録が${bad}件あり、とばします。`:''}`:'読み込める記録がありません。';
+  $('impg').hidden=!inc.length}
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{check(await f.text())}catch{$('impm').textContent='ファイルを読めませんでした。'}};
+$('impb').onclick=()=>check($('impa').value);
+$('impg').onclick=async()=>{if(!inc)return;const n=inc.length,before=JSON.stringify(mem),ok=await store(m=>{const a=new Map(m.records.map(r=>[r.id,r]));for(const r of inc){a.set(r.id,r);delete m.drafts[r.id];if(m.cur===r.id)m.cur='new'}
+    Object.assign(m.settings,incS);m.records=[...a.values()].sort((x,y)=>x.createdAt<y.createdAt?-1:x.createdAt>y.createdAt?1:0)});
+  if(!ok)mem=JSON.parse(before);inc=null;$('impg').hidden=true;$('impm').textContent=ok?`${n}件を読み込みました。`:'保存できず、読み込めませんでした。';sync();info();opts();tab==='record'?recDraw():draw()};
+/* 別の画面で開いた同じアプリが保存したら、一覧をそろえる */
+if(bc)bc.onmessage=()=>{chain=chain.then(async()=>{try{mem=await read();sync();if(tab==='search')draw()}catch{}return true})};
+
+/* ---- 動き：transform と opacity だけで行う。「視差効果を減らす」のときは即座に切り替える ---- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const SPRING='cubic-bezier(.2,1.35,.4,1)',EASE='cubic-bezier(.2,.8,.2,1)';
+function glide(el,to,ms=260,ease=EASE,from){const f=from||getComputedStyle(el).transform,o=getComputedStyle(el).opacity;Object.assign(el.style,to);
+  if(calm.matches)return Promise.resolve();
+  const a={transform:f==='none'?'translate(0,0)':f},b={transform:to.transform||'none'};if('opacity'in to){a.opacity=o;b.opacity=to.opacity}
+  return el.animate([a,b],{duration:ms,easing:ease}).finished.catch(()=>{})}
+/* 確定の手応え：一瞬縮んで戻る */
+const pop=el=>{if(el&&!calm.matches)el.animate([{transform:'scale(1)'},{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:180})};
+/* iPhoneのスイッチ部品が出す触覚を借りる非公式の方法。動かなくても他に影響させない */
+function buzz(){if(mem.settings.haptic)try{$('hap').click()}catch{}}
+
+/* 長押し（300ミリ秒）で持ち上げる。短いなぞりは普通のスクロールのまま */
+let drag=null;
+addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('contextmenu',e=>{if(e.target.closest?.('.lift'))e.preventDefault()});
+function liftable(root,sel,api){
+  root.addEventListener('pointerdown',e=>{
+    const el=e.target.closest(sel);if(!el||e.button||drag||!e.isPrimary)return;
+    const id=e.pointerId,x0=e.clientX,y0=e.clientY;let x=x0,y=y0,g=null,box,raf;
+    const pos=()=>{g.style.transform=`translate(${x-x0}px,${y-y0}px) scale(1.04)`;api.move(el,x,y)};
+    const up=()=>{
+      if(!el.isConnected)return stop();
+      drag=el;box=el.getBoundingClientRect();g=el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('data-item');
+      Object.assign(g.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});document.body.append(g);el.classList.add('hole');
+      api.start(el);glide(g,{transform:'translate(0,0) scale(1.04)'},160,SPRING);buzz();
+      const tick=()=>{const v=api.scroll?(y>innerHeight-150?Math.min(12,(y-innerHeight+150)/8):y<130?-Math.min(12,(130-y)/8):0):0;
+        if(v){scrollBy(0,v);api.move(el,x,y)}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+    const t=setTimeout(up,300);
+    const mv=e=>{if(e.pointerId!==id)return;x=e.clientX;y=e.clientY;if(g)pos();else if(Math.hypot(x-x0,y-y0)>8)stop()};
+    const stop=()=>{clearTimeout(t);cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
+    const end=async e=>{if(e.pointerId!==id)return;stop();if(!g)return;
+      const eat=e=>{if(e.isTrusted){e.stopPropagation();e.preventDefault()}};addEventListener('click',eat,true);setTimeout(()=>removeEventListener('click',eat,true),350);
+      const r=e.type==='pointercancel'?null:api.drop(el,x,y);
+      if(r){buzz();await glide(g,{transform:`translate(${r.x-box.left}px,${r.y-box.top}px) scale(${r.s??1})`,...(r.s?{opacity:'0'}:{})},200)}
+      else{const h=el.getBoundingClientRect();await glide(g,{transform:`translate(${h.left-box.left}px,${h.top-box.top}px)`},320,SPRING)}
+      g.remove();el.classList.remove('hole');api.end(el);drag=null;r?.done()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)})}
+
+/* 最近見た訓練の並べ替え：元の場所に点線の枠、入る場所に線 */
+let slot=-1;
+const rows=()=>[...document.querySelectorAll('#rl>.lrow')];
+function order(a,focus){store(m=>m.settings.recentTrainingItemIds=a);homeDraw();const el=rows().find(r=>r.dataset.item===focus);pop(el);return el}
+liftable($('home'),'#rl>.lrow',{scroll:true,
+  start(){$('rl').classList.add('sorting');slot=-1},
+  move(el,x,y){const L=$('rl'),b=L.getBoundingClientRect(),R=rows(),ln=L.querySelector('.line');
+    if(y<b.top-60||y>b.bottom+60||x<b.left-60||x>b.right+60){slot=-1;ln.style.opacity=0;R.forEach(r=>r.style.transform='');return}
+    slot=R.filter(r=>b.top+r.offsetTop+r.offsetHeight/2<y).length;
+    R.forEach((r,i)=>r.style.transform=r===el?'':`translateY(${i<slot?-5:5}px)`);
+    const p=R[slot];ln.style.transform=`translateY(${p?p.offsetTop-5:R.at(-1).offsetTop+R.at(-1).offsetHeight+5}px)`;ln.style.opacity=1},
+  drop(el){const R=rows(),i=R.indexOf(el);if(slot<0||slot===i||slot===i+1)return null;
+    const b=$('rl').getBoundingClientRect(),to=slot>i?R[slot-1].offsetTop+R[slot-1].offsetHeight-el.offsetHeight:R[slot].offsetTop,at=slot;
+    return{x:b.left,y:b.top+to,done(){const a=R.map(r=>r.dataset.item),[k]=a.splice(i,1);a.splice(at>i?at-1:at,0,k);order(a,k)}}},
+  end(){$('rl')?.classList.remove('sorting');rows().forEach(r=>r.style.transform='');const l=document.querySelector('#rl>.line');if(l)l.style.opacity=0}});
+$('home').addEventListener('keydown',e=>{const el=e.target.closest('#rl>.lrow'),v={ArrowUp:-1,ArrowDown:1}[e.key];if(!el||!v||!e.altKey)return;e.preventDefault();
+  const a=rows().map(r=>r.dataset.item),i=a.indexOf(el.dataset.item),j=i+v;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];order(a,a[j])?.focus()});
+
+/* ゴミ箱まで運んで削除。5秒間は元に戻せる */
+let gone=null,goneT;
+const over=(x,y)=>{const b=$('trash').getBoundingClientRect();return x>b.left-24&&x<b.right+24&&y>b.top-24};
+liftable($('rec'),'[data-del]',{scroll:false,
+  start(){hush();$('trash').hidden=false;glide($('trash'),{transform:''},180,EASE,'translateY(60px)')},
+  move(el,x,y){const n=over(x,y);if(n!==$('trash').classList.contains('near'))$('trash').classList.toggle('near',n)},
+  drop(el,x,y){if(!over(x,y))return null;const b=$('trash').getBoundingClientRect(),g=el.getBoundingClientRect();
+    return{x:b.left+b.width/2-g.width/2,y:b.top+b.height/2-g.height/2,s:.15,done:()=>trash(el.dataset.del)}},
+  end(){$('trash').hidden=true;$('trash').classList.remove('near')}});
+function trash(k){const id=k.slice(2),rec=k[0]==='r';let was;
+  store(m=>{was={i:m.records.findIndex(r=>r.id===id),d:m.drafts[id],id};was.r=rec?m.records[was.i]:null;if(rec&&was.i>=0)m.records.splice(was.i,1);delete m.drafts[id];if(m.cur===id)m.cur='new'});
+  sync();recDraw();
+  gone=was;$('tmsg').textContent=rec?'記録を消しました':'下書きを消しました';$('toast').hidden=false;clearTimeout(goneT);goneT=setTimeout(hush,5000)}
+function hush(){clearTimeout(goneT);gone=null;$('toast').hidden=true}
+$('undo').onclick=()=>{const w=gone;if(!w)return;hush();store(m=>{if(w.r&&!m.records.some(r=>r.id===w.id))m.records.splice(Math.min(w.i,m.records.length),0,w.r);if(w.d&&!m.drafts[w.id])m.drafts[w.id]=w.d});sync();tab==='record'?recDraw():draw()};
+$('rec').addEventListener('keydown',e=>{const k=e.target.dataset?.del;if(k&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();trash(k);$('undo').focus()}});
+
+/* カード詳細：全体と半分の2段に吸い付く。半分からさらに下げると閉じる */
+let sy=0;
+function snap(y,from){sy=y;const d=$('dlg');if(!y)d.classList.remove('half-on');else d.classList.add('half-on');
+  return glide($('sheet'),{transform:`translateY(${y}px)`},300,EASE,from==null?undefined:`translateY(${from}px)`)}
+$('grip').onclick=()=>{snap(sy?0:innerHeight/2);buzz()};
+$('dh').addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;
+  const y0=e.clientY,b0=sy,id=e.pointerId;let on=false,y=b0,ly=y0,lt=e.timeStamp,v=0;
+  const mv=e=>{if(e.pointerId!==id)return;const d=e.clientY-y0;if(!on&&Math.abs(d)<6)return;on=true;$('dlg').classList.add('half-on');
+    v=(e.clientY-ly)/Math.max(1,e.timeStamp-lt);ly=e.clientY;lt=e.timeStamp;y=Math.max(0,b0+d);$('sheet').style.transform=`translateY(${y}px)`};
+  const end=async e=>{if(e.pointerId!==id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(!on)return;
+    const eat=e=>{if(e.isTrusted){e.stopPropagation();e.preventDefault()}};addEventListener('click',eat,true);setTimeout(()=>removeEventListener('click',eat,true),50);
+    const H=innerHeight,q=e.type==='pointercancel'?b0:y+v*180;buzz();
+    if(q>H*.75){await snap(H);shut()}else snap(q>H*.25?H/2:0)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))shut()});
+addEventListener('resize',()=>{if($('dlg').open&&sy){sy=innerHeight/2;$('sheet').style.transform=`translateY(${sy}px)`}});
+
+/* ---- 訓練前モード：右へはらうと「読んだ」、左へはらうと「あとで」 ---- */
+let K=null,busy=false;
+$('read').onclick=()=>{mine=true;last=$('read');location.hash='read-'+S.item.toLowerCase()};
+$('dkx').onclick=()=>shut();$('deck').addEventListener('cancel',e=>{e.preventDefault();shut()});
+function deal(item,ids){K={item,ids:ids||find({q:'',item}).map(x=>x.c.id),i:0,st:[],read:ids?K.read:0};busy=false;
+  $('dkt').textContent=IT.get(item).name;if(!$('deck').open){$('deck').showModal();document.documentElement.style.overflow='hidden'}face()}
+const side=(c,back)=>`<article class="fc${back?' back':''}"${back?' aria-hidden="true"':' id="fcard"'}><span class="st r">読んだ</span><span class="st l">あとで</span><div class="fci"><div class="top">${lab(c)}${pot(c)}</div>
+<dl><div><dt>どこで</dt><dd>${esc(c.where)}</dd></div><div><dt>なぜ</dt><dd>${esc(c.why||'（まだ書いていません）')}</dd></div><div class="nx"><dt>次は</dt><dd>${esc(c.next||'（まだ書いていません）')}</dd>${c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div></dl>${c.source?`<p class="note">出典：${esc(c.source.title)}（確認日 ${esc(c.source.checkedAt.replace(/-/g,'/'))}）${/^https:\/\//.test(c.source.url)?`<br><a href="${esc(c.source.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);word-break:break-all">${esc(c.source.url)}</a>`:''}</p>`:''}</div></article>`;
+function face(){
+  const C=K.ids.map(i=>cards.find(c=>c.id===i)),c=C[K.i],n=C[K.i+1];
+  if(!c){const l=K.ids.filter((_,i)=>K.st[i]==='lt');
+    $('dkm').innerHTML=`<div class="in fin"><h2 tabindex="-1" id="fh">${K.read}件読みました。<br>いってらっしゃい</h2>${l.length?`<button type="button" class="btn b2" id="again">「あとで」の${l.length}件を読む</button>`:''}<button type="button" class="btn" id="bye">とじる</button></div>`;
+    $('fh').focus();$('bye').onclick=()=>shut();if(l.length)$('again').onclick=()=>deal(K.item,l);return}
+  $('dkm').innerHTML=`<div class="pile">${n?side(n,true):''}${side(c)}</div><div class="dots" role="img" aria-label="${C.length}件中${K.i+1}件目">${C.length>12?`${K.i+1} / ${C.length}`:C.map((_,i)=>`<i class="${i===K.i?'now':K.st[i]||''}"></i>`).join('')}</div><div class="in dkb" style="width:100%"><button type="button" class="btn b2" id="kl">← あとで</button><button type="button" class="btn" id="kr">読んだ →</button></div>`;
+  $('kl').onclick=()=>flip(-1);$('kr').onclick=()=>flip(1);grab($('fcard'))}
+async function flip(dir){if(busy||!K)return;busy=true;const el=$('fcard'),me=K;buzz();el.querySelector(dir>0?'.r':'.l').style.opacity=1;el.classList.add('up');
+  const bk=document.querySelector('.fc.back');if(bk)glide(bk,{transform:'none',opacity:'1'},260);
+  await glide(el,{transform:`translateX(${dir*(innerWidth+120)}px) rotate(${dir*8}deg)`},260);
+  busy=false;if(K!==me||!$('deck').open)return;
+  if(dir>0){me.read++;seen(me.ids[me.i])}me.st[me.i]=dir>0?'rd':'lt';me.i++;face();$(dir>0?'kr':'kl')?.focus({preventScroll:true})}
+function seen(id){store(m=>{const r=m.records.find(x=>x.id===id),t=today();if(r){r.readCount++;r.lastReadAt=t}else{const o=m.reads[id]||{n:0};m.reads[id]={n:o.n+1,at:t}}})}
+function grab(el){
+  el.addEventListener('pointerdown',e=>{if(e.button||busy||!e.isPrimary||e.clientX<20)return; /* 左端20pxはiPhoneの「戻る」に譲る */
+    const x0=e.clientX,y0=e.clientY,id=e.pointerId;let on=false,dx=0,lx=x0,lt=e.timeStamp,v=0;
+    const mv=e=>{if(e.pointerId!==id)return;dx=e.clientX-x0;const dy=e.clientY-y0;
+      if(!on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx))return off();if(Math.abs(dx)<8)return;on=true;el.classList.add('up')}
+      v=(e.clientX-lx)/Math.max(1,e.timeStamp-lt);lx=e.clientX;lt=e.timeStamp;
+      const p=Math.max(-1,Math.min(1,dx/(innerWidth*.6)));el.style.transform=`translateX(${dx}px) rotate(${p*8}deg) scale(1.02)`;
+      el.querySelector('.r').style.opacity=Math.max(0,p*2);el.querySelector('.l').style.opacity=Math.max(0,-p*2)};
+    const off=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
+    const end=e=>{if(e.pointerId!==id)return;off();if(!on)return;
+      const far=Math.abs(dx)>innerWidth*.28,fast=Math.abs(v)>.5&&Math.sign(v)===Math.sign(dx)&&Math.abs(dx)>30;
+      if(e.type!=='pointercancel'&&(far||fast))return flip(Math.sign(dx));
+      el.classList.remove('up');el.querySelectorAll('.st').forEach(x=>x.style.opacity=0);glide(el,{transform:'none'},380,SPRING)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)})}
+$('deck').addEventListener('keydown',e=>{if(!$('fcard'))return;if(e.key==='ArrowRight')flip(1);else if(e.key==='ArrowLeft')flip(-1)});
+
+/* ---- ホーム画面のアプリとして使うための部分 ---- */
+/* 端末に「消さないで」と頼む。認められたかどうかは設定に出す */
+async function keep(show){let p=null;try{p=await navigator.storage.persisted()||await navigator.storage.persist()}catch{}
+  if(show)$('sper').textContent=p?'記録の保護：有効（端末の空きが減っても消されにくい状態です）':'記録の保護：まだ有効ではありません。大事な記録は書き出しておいてください'}
+/* 前回の書き出し（なければ最初の記録）から14日たったら促す */
+let later=false;
+function nag(){const L=mem.settings.lastExportAt,from=L||mem.records.map(r=>r.createdAt).sort()[0],n=from?Math.floor((Date.parse(today())-Date.parse(from))/864e5):0;
+  $('nag').hidden=later||!mem.records.length||n<14;$('nagt').textContent=L?`前回の書き出しから${n}日たちました。記録を書き出しておきましょう`:`最初の記録から${n}日たちました。記録を書き出しておきましょう`}
+$('nagx').onclick=()=>{later=true;nag()};$('naggo').onclick=()=>{$('gear').onclick();$('exp').click()};
+const guide=()=>$('inst').showModal();
+$('browgo').onclick=guide;$('instx').onclick=()=>$('inst').close();
+const vow=()=>{if(!mem.settings.agreedPromiseAt&&!$('prom').open)$('prom').showModal()};
+$('inst').addEventListener('close',vow);
+addEventListener('visibilitychange',()=>{if(!document.hidden){nag();navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{})}});
+
+/* オフラインで開けるようにする。新しい版は、押したときだけ切り替える */
+if('serviceWorker'in navigator&&location.protocol!=='file:'){
+  let asked=false;const offer=w=>{$('newv').hidden=false;$('newgo').onclick=()=>{asked=true;chain.then(()=>w.postMessage('go'))}};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    if(r.waiting&&navigator.serviceWorker.controller)offer(r.waiting);
+    r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})})}).catch(()=>{})}
+
+(async()=>{
+  try{db=await openDB();mem=await read()}catch{db=null}
+  sync();store(()=>{});$('brow').hidden=!ios||app;
+  go(mem.settings.lastTab==='record'?'record':'search',true);show();nag();
+  if(ios&&!app)guide();else{vow();if(app)keep()}
+})();
+}
+</script>
+</body>
+</html>
