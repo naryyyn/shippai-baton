@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kj+NIGJmJ8aeK6adZEa700yXqFRKmonpDVORnQDY+7I='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bf2dexNgKCki4p05ojGNx9vsKjOBZTDCa7DqpNzADoY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a4b9c">
@@ -181,6 +181,15 @@ body,header,.find,.warn,nav,nav button{transition:background-color .2s,color .2s
 .nag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px;padding:12px;border-radius:12px;background:var(--tint);font-weight:700}
 .nag p{flex:1 1 100%}.nag button{flex:1;min-height:48px;border:2px solid var(--blue);border-radius:10px;background:none;color:var(--blue);font-weight:700}.nag .go{background:var(--band);border-color:var(--band);color:#fff}
 .how{margin:14px 0 4px;padding:0 0 0 1.6em}.how li{padding-block:6px;font-weight:700}.how small{display:block;font-weight:400;font-size:.9rem;color:var(--sub)}
+.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.phs>div{position:relative}.phs button.del{position:absolute;top:0;right:0;width:48px;height:48px;border:0;border-radius:0 10px 0 12px;background:#000c;color:#fff;font-size:1.4rem;line-height:1}
+.ph{display:block;width:100%;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--tint);color:var(--sub);font-size:.88rem}
+.ph img{display:block;width:100%;height:auto}.phs .ph{aspect-ratio:1}.phs .ph img{height:100%;object-fit:cover}
+.pics{display:grid;gap:12px;margin-top:4px}.cnt{font-weight:700;color:var(--blue)}
+#pbox .addp{display:grid;place-items:center;justify-content:center;min-height:52px;margin-top:10px;border:2px solid var(--blue);border-radius:12px;color:var(--blue);font-weight:700;cursor:pointer;text-align:center}
+.addp:focus-within{outline:3px solid var(--blue);outline-offset:2px}.addp input{position:absolute;width:1px;height:1px;opacity:0}
+#pcv{display:block;max-width:100%;max-height:46dvh;margin:10px auto;border-radius:10px}.pp ul{padding-left:1.3em;font-weight:700}
+#pv{background:#000}#pv .vw{flex:1;overflow:auto;display:grid;place-items:center}#pv img{display:block;max-width:100%;max-height:calc(100dvh - 90px)}#pv .btn{flex:none;margin:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-color:#fff;color:#14181f}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -228,6 +237,8 @@ body,header,.find,.warn,nav,nav button{transition:background-color .2s,color .2s
 <ol class="how"><li>アドレス欄の右の「…」を押し、「共有」を選ぶ<small>共有ボタン（四角から上向きの矢印）が見えているときは、それを押します</small></li><li>「ホーム画面に追加」を押す<small>見当たらないときは、下へ送るか「もっと見る」を押します</small></li><li>「Webアプリとして開く」をオンにする</li><li>「追加」を押し、ホーム画面の「失敗バトン」から開く</li></ol>
 <p class="note">Safariとホーム画面のアプリでは、記録の保存場所が別です。記録はホーム画面のアプリで書いてください。</p><button type="button" class="btn b2" id="instx">今は見るだけにする</button></div></dialog>
 <dialog id="nm" class="pop" aria-labelledby="nh"><div class="pp"><h2 id="nh">人の名前が入っていないか確かめてください</h2><p>気になったことば</p><p class="word" id="nw"></p><button type="button" class="btn" id="nfix">もどって直す</button><button type="button" class="btn b2" id="ngo">名前ではないので保存する</button></div></dialog>
+<dialog id="pc" class="pop" aria-labelledby="pch"><div class="pp"><h2 id="pch" tabindex="-1" autofocus style="outline:0">写り込みを確かめてください</h2><ul><li>人の顔、名札</li><li>車両番号、住所、建物名</li><li>傷病者、実際の現場</li></ul><img id="pcv" alt="添付する写真"><p class="note" id="pcn"></p><button type="button" class="btn" id="pcok">写っていないので添付する</button><button type="button" class="btn b2" id="pcno">添付をやめる</button></div></dialog>
+<dialog id="pv" aria-label="写真"><div class="vw"><img id="pvi" alt="記録の写真"></div><button type="button" class="btn" id="pvx">とじる</button></dialog>
 <dialog id="set" class="pop" aria-labelledby="sh"><div class="pp"><h2 id="sh">設定</h2><p id="sinfo"></p><p class="note" id="sper"></p>
 <h3 id="fsl">文字の大きさ</h3><div class="seg" id="fss" role="group" aria-labelledby="fsl"></div>
 <label class="tg"><span>公開事例を表示する</span><input type="checkbox" id="opub"></label>
@@ -280,14 +291,15 @@ const PUB=D.cards.map(prep),pubIds=new Set(D.cards.map(c=>c.id.toLowerCase()));
 let cards=PUB;
 
 /* ---- 保存：端末の中（IndexedDB）だけ。外へは送らない ----
-   records：記録を1件ずつ。kv の state：設定・下書き・記録の並び順 */
+   records：記録を1件ずつ。kv の state：設定・下書き・記録の並び順。photos：写真の中身 */
 const DB='shippai-baton',OLD='shippai-baton:v1';
 const blank=()=>({records:[],settings:{lastTab:'search',lastExportAt:null,agreedPromiseAt:null,recentTrainingItemIds:[],fontScale:1,showPublicCases:true,haptic:false},reads:{},drafts:{},cur:'new'});
 let mem=blank(),canSave=true,db=null,wrote=new Map,chain=Promise.resolve(true);
 const bc='BroadcastChannel'in window?new BroadcastChannel(DB):null;
 const shape=(o,recs)=>{const b=blank();return{...b,...o,settings:{...b.settings,...o.settings,...prefs(o.settings)},records:recs.map(clean).filter(Boolean)}};
-const openDB=()=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),6000),r=indexedDB.open(DB,1);
-  r.onupgradeneeded=()=>{r.result.createObjectStore('records',{keyPath:'id'});r.result.createObjectStore('kv')};
+const openDB=()=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),6000),r=indexedDB.open(DB,2);
+  /* 版1：records と kv　版2：写真を足す（今ある記録には触れない） */
+  r.onupgradeneeded=e=>{const d=r.result;if(e.oldVersion<1){d.createObjectStore('records',{keyPath:'id'});d.createObjectStore('kv')}if(e.oldVersion<2)d.createObjectStore('photos',{keyPath:'id'})};
   r.onsuccess=()=>{clearTimeout(t);const d=r.result;d.onversionchange=()=>d.close();ok(d)};r.onerror=()=>{clearTimeout(t);no(r.error)}});
 const ended=t=>new Promise((ok,no)=>{t.oncomplete=()=>ok();t.onabort=t.onerror=()=>no(t.error)});
 async function read(){
@@ -309,11 +321,13 @@ function store(fn){fn(mem);const json=JSON.stringify(mem);
     canSave=false;$('nosave').hidden=false;return false})}
 const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 /* 読み込んだデータは、決めた項目だけを取り出す（名前や出典の欄が混ざっても捨てる） */
+const MAXP=3,PID=/^p[a-z0-9-]{8,60}$/;
+const pics=a=>{const seen=new Set,n=v=>Number.isInteger(v)&&v>0&&v<1e8?v:1;return(Array.isArray(a)?a:[]).filter(x=>x&&PID.test(x.id)&&!seen.has(x.id)&&seen.add(x.id)).slice(0,MAXP).map(x=>({id:x.id,w:n(x.w),h:n(x.h),n:n(x.n)}))};
 function clean(r){
   if(!r||typeof r!=='object'||!/^[A-Za-z0-9-]{8,64}$/.test(r.id)||pubIds.has(String(r.id).toLowerCase()))return null;
   const st=v=>typeof v==='string'?v.slice(0,2000):'',dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:today(),ids=(a,m)=>Array.isArray(a)?[...new Set(a)].filter(i=>m.has(i)):[];
   const t=ids(r.trainingItemIds,IT);if(!t.length||!st(r.where).trim())return null;
-  return{id:r.id,origin:'mine',kind:'case',context:['訓練','現場','点検'].includes(r.context)?r.context:'訓練',level:'自分の記録',potential:['軽傷','重傷','死亡'].includes(r.potential)?r.potential:'不明',
+  return{id:r.id,photos:pics(r.photos),origin:'mine',kind:'case',context:['訓練','現場','点検'].includes(r.context)?r.context:'訓練',level:'自分の記録',potential:['軽傷','重傷','死亡'].includes(r.potential)?r.potential:'不明',
     trainingItemIds:t,tagIds:ids(r.tagIds,TG),where:st(r.where),why:st(r.why),next:st(r.next),nextIsSuggestion:false,createdAt:dt(r.createdAt),updatedAt:dt(r.updatedAt),
     readCount:Number.isInteger(r.readCount)&&r.readCount>=0?r.readCount:0,lastReadAt:typeof r.lastReadAt==='string'?r.lastReadAt.slice(0,30):null}}
 const SCALE=[[1,'標準'],[1.15,'大きい'],[1.3,'最大']];
@@ -355,6 +369,7 @@ const P={'軽傷':1,'重傷':2,'死亡':3};
 const half=c=>c.origin==='mine'&&!c.why&&!c.next?'<span class="half">書きかけ</span>':'';
 const pot=c=>c.origin==='mine'&&c.potential==='不明'?half(c):`<span class="pot p${P[c.potential]||0}"><i></i>${c.potential==='不明'?'程度不明':'想定 '+esc(c.potential)}</span>`;
 const lab=c=>`<span class="lab">${c.origin==='mine'?'自分の記録':'公開事例'}</span>`;
+const shots=(c,cl='pics')=>c.photos?.length?`<div class="${cl}">${c.photos.map((x,i)=>`<button type="button" class="ph" data-view="${x.id}" aria-label="写真${i+1}を大きく見る"><img data-ph="${x.id}" width="${x.w}" height="${x.h}" alt="" draggable="false"></button>`).join('')}</div>`:'';
 const names=c=>c.trainingItemIds.map(i=>esc(IT.get(i).name)).join('、');
 const chip=(i,n)=>`<button type="button" class="chip" data-item="${i.id}">${esc(i.name)}${n==null?'':`<span>${n}件</span>`}</button>`;
 
@@ -374,7 +389,7 @@ function draw(){
   $('n').textContent=r.length+'件';
   $('list').innerHTML=r.length?r.map(({c,r:k,why})=>`<button type="button" class="card" data-card="${c.id}"><span class="top">${lab(c)}${pot(c)}</span><b class="t">${names(c)}</b>
 <span class="row"><b>どこで</b><span>${esc(c.where)}</span></span><span class="row"><b>なぜ</b><span>${esc(c.why||'（まだ書いていません）')}</span></span><span class="row"><b>次は</b><span>${esc(c.next||'（まだ書いていません）')}</span></span>${
-  k>1?`<span class="hit">${esc(why)}に一致</span>`:''}</button>`).join('')
+  c.photos?.length?`<span class="hit cnt">写真 ${c.photos.length}枚</span>`:''}${k>1?`<span class="hit">${esc(why)}に一致</span>`:''}</button>`).join('')
   :base.length?`<div class="none"><p>${S.o==='mine'?'自分の記録はまだありません。訓練のあと、のこすタブで記録できます':'この絞り込みに合うカードはありません。'}</p><button type="button" class="wide" data-reset>絞り込みを外す（${base.length}件）</button></div>`
   :`<div class="none"><p>この訓練の失敗はまだありません。訓練のあと、のこすタブで記録できます</p><h3>近い訓練項目</h3><div class="chips">${near(S.q).map(i=>chip(i)).join('')}</div></div>`}
 
@@ -395,9 +410,9 @@ function show(){
 <div class="meta">${lab(c)}<span>${esc(c.context)}${c.origin==='mine'?'・'+esc(c.createdAt.replace(/-/g,'/')):'・'+esc(c.level)}</span>${pot(c)}</div>
 <dl><div><dt>どこで失敗したか</dt><dd>${esc(c.where)}</dd></div><div><dt>なぜ失敗したか</dt><dd>${esc(c.why||'（まだ書いていません）')}</dd></div>
 <div class="nx"><dt>次は、どうするか</dt><dd>${esc(c.next||'（まだ書いていません）')}</dd>${c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div></dl>
-${c.tagIds.length?`<section class="sec"><h3>タグ</h3><ul class="tags">${c.tagIds.map(i=>TG.get(i)).map(t=>`<li>${G[t.group]}：${esc(t.name)}</li>`).join('')}</ul></section>`:''}
+${c.photos?.length?`<section class="sec"><h3>写真</h3>${shots(c)}</section>`:''}${c.tagIds.length?`<section class="sec"><h3>タグ</h3><ul class="tags">${c.tagIds.map(i=>TG.get(i)).map(t=>`<li>${G[t.group]}：${esc(t.name)}</li>`).join('')}</ul></section>`:''}
 ${c.source?`<section class="sec src"><h3>出典</h3><p>${esc(c.source.title)}</p>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:''}<p class="note">確認日：${esc(c.source.checkedAt.replace(/-/g,'/'))}　公開資料の要約で、原文の転載ではありません</p></section>`:''}</div>`;
-  $('edit').hidden=c.origin!=='mine';$('edit').dataset.id=c.id;if(!d.open){d.showModal();snap(0,innerHeight)}document.documentElement.style.overflow='hidden';$('body').scrollTop=0;$('dt').focus({preventScroll:true})}
+  $('edit').hidden=c.origin!=='mine';$('edit').dataset.id=c.id;hydrate($('body'));if(!d.open){d.showModal();snap(0,innerHeight)}document.documentElement.style.overflow='hidden';$('body').scrollTop=0;$('dt').focus({preventScroll:true})}
 function shut(){if(mine){mine=false;history.back()}else{history.replaceState(null,'','#');show()}}
 
 $('q').addEventListener('input',e=>{S.q=e.target.value;S.all=false;draw()});
@@ -409,6 +424,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.item){Object.assign(S,{item:d.item,q:'',all:false,o:'all',c:'all'});$('q').value='';saw(d.item);draw();scrollTo(0,0)}
   else if(d.f){S[d.f]=d.v;draw();document.querySelector(`[data-f="${d.f}"][data-v="${d.v}"]`).focus()}
   else if('reset'in d){S.o=S.c='all';draw()}
+  else if(d.view)view1(d.view);
   else if(d.card){last=b;mine=true;location.hash=d.card.toLowerCase()}});
 $('close').onclick=shut;$('dlg').addEventListener('cancel',e=>{e.preventDefault();shut()});
 addEventListener('hashchange',show);
@@ -424,7 +440,7 @@ function go(t,quiet){tab=t;const r=t==='record';if(!r){done=null;view='form'}
   r?recDraw():draw()}
 
 const F=[['where','どこで失敗したか','必須','例：三連はしごを降りるとき、横さんで足を滑らせた'],['why','なぜ失敗したか','任意','例：泡が付いていたのに足元を見ていなかった'],['next','次は、どうするか','任意','例：降りる前に横さんを手で確かめる']];
-const fresh=()=>({items:[],where:'',why:'',next:'',tagSel:{},step:1});
+const fresh=()=>({items:[],where:'',why:'',next:'',tagSel:{},photos:[],step:1});
 const cur=()=>({...fresh(),...mem.drafts[mem.cur]});
 const put=o=>store(m=>{m.drafts[m.cur]={...fresh(),...m.drafts[m.cur],...o}});
 const drop=()=>store(m=>{delete m.drafts[m.cur];m.cur='new'});
@@ -469,15 +485,15 @@ function recDraw(msg){
     +`<p class="err" id="rerr" role="alert"></p><div class="bar"><button type="button" class="btn" data-step="2">次へ</button></div>`}
   else if(d.step===2){
     h+=`<h2 tabindex="-1" id="rh">${d.items.map(i=>esc(IT.get(i)?.name||'')).join('、')}</h2>`+F.map(([k,l,n,p])=>`<div class="fld"><label for="f-${k}"><span>${l} <small>${n}</small></span><small id="n-${k}"></small></label><textarea id="f-${k}" data-k="${k}" maxlength="2000" placeholder="${p}">${esc(d[k])}</textarea>${k==='next'?`<p class="tip" id="tip" role="status" hidden>${TIP}</p>`:''}</div>`).join('')
-    +`<p class="err" id="rerr" role="alert"></p><div class="bar"><button type="button" class="btn b2" data-step="1">もどる</button><button type="button" class="btn" data-step="3">次へ</button></div>`}
+    +`<div class="fld" id="pbox"></div><p class="err" id="rerr" role="alert"></p><div class="bar"><button type="button" class="btn b2" data-step="1">もどる</button><button type="button" class="btn" data-step="3">次へ</button></div>`}
   else{
     const g=guess(d),on=picked(d),first=tags.filter(t=>g.on.includes(t.id)||g.maybe.includes(t.id)||d.tagSel[t.id]),rest=tags.filter(t=>!first.includes(t));
     const tg=t=>`<button type="button" class="chip" data-tag="${t.id}" aria-pressed="${on.includes(t.id)}">${esc(t.name)}</button>`;
     h+=`<h2 tabindex="-1" id="rh">タグを確かめて保存</h2><p>${first.length?'書いた内容から選びました。違うものはタップで外せます。':'タグはなくても保存できます。'}</p><div class="chips" style="margin-top:14px">${first.map(tg).join('')}</div>
 <details id="more-t"><summary>ほかのタグから選ぶ</summary><div class="chips">${rest.map(tg).join('')}</div></details>
-<dl>${F.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(d[k].trim()||'（まだ書いていません）')}</dd></div>`).join('')}</dl><p class="err" id="rerr" role="alert"></p>
+<dl>${F.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(d[k].trim()||'（まだ書いていません）')}</dd></div>`).join('')}</dl>${shots(d,'phs')}<p class="err" id="rerr" role="alert"></p>
 <div class="bar"><button type="button" class="btn b2" data-step="2">もどる</button><button type="button" class="btn" id="save">保存</button></div>`}
-  el.innerHTML=h;if(msg)$('rerr').textContent=msg;if(d.step===2)count()}
+  el.innerHTML=h;if(msg)$('rerr').textContent=msg;if(d.step===2){count();picBox()}hydrate(el)}
 function count(){for(const[k]of F){const v=$('f-'+k).value;$('n-'+k).textContent=v.length?`${v.length}字（目安80字）`:''}$('tip').hidden=!vague($('f-next').value)}
 const miss=(d,to)=>to>1&&!d.items.length?[1,'訓練項目を1つ選んでください']:to>2&&!d.where.trim()?[2,'「どこで失敗したか」だけ書いてください']:null;
 function step(n){const m=miss(cur(),n);put({step:m?m[0]:n});recDraw(m?.[1]);
@@ -490,12 +506,12 @@ async function save(force){if(saving)return;
   const ed=mem.cur!=='new',id=ed?mem.cur:crypto.randomUUID?.()??'r-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
   const before=JSON.stringify(mem);
   saving=true;const ok=await store(m=>{const i=m.records.findIndex(r=>r.id===id),old=m.records[i];
-    const r=clean({...old,id,trainingItemIds:d.items,tagIds:picked(d),where:d.where.trim(),why:d.why.trim(),next:d.next.trim(),createdAt:old?.createdAt||today(),updatedAt:today()});
+    const r=clean({...old,id,trainingItemIds:d.items,tagIds:picked(d),where:d.where.trim(),why:d.why.trim(),next:d.next.trim(),photos:d.photos,createdAt:old?.createdAt||today(),updatedAt:today()});
     i<0?m.records.push(r):m.records[i]=r;delete m.drafts[m.cur];m.cur='new'});saving=false;
   if(!ok){mem=JSON.parse(before);recDraw('保存できませんでした。書いた内容は残っています。設定から書き出すか、もう一度押してください');return}
-  keep();done={ed,item:d.items[0]};sync();recDraw();scrollTo(0,0)}
+  keep();done={ed,item:d.items[0]};sync();recDraw();scrollTo(0,0);sweep()}
 function edit(id){const r=mem.records.find(x=>x.id===id);if(!r)return;
-  store(m=>{m.cur=id;m.drafts[id]??={items:[...r.trainingItemIds],where:r.where,why:r.why,next:r.next,step:2,tagSel:Object.fromEntries(tags.map(t=>[t.id,r.tagIds.includes(t.id)]))}});
+  store(m=>{m.cur=id;m.drafts[id]??={items:[...r.trainingItemIds],where:r.where,why:r.why,next:r.next,photos:r.photos,step:2,tagSel:Object.fromEntries(tags.map(t=>[t.id,r.tagIds.includes(t.id)]))}});
   done=null;view='form';go('record')}
 
 $('rec').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){put({[k]:e.target.value});count()}});
@@ -504,7 +520,8 @@ $('rec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.tag){const on=picked(c).includes(d.tag);put({tagSel:{...c.tagSel,[d.tag]:!on}});b.setAttribute('aria-pressed',!on)}
   else if(d.step)step(+d.step);
   else if(b.id==='save')save();
-  else if(b.id==='quit'){drop();recDraw();scrollTo(0,0)}
+  else if(b.id==='quit'){drop();sweep();recDraw();scrollTo(0,0)}
+  else if(d.unpic){put({photos:c.photos.filter(x=>x.id!==d.unpic)});picBox();sweep()}
   else if(b.id==='more'){done=null;recDraw();scrollTo(0,0)}
   else if(b.id==='see'){const i=done.item;Object.assign(S,{q:'',item:i,all:false,o:'all',c:'all'});$('q').value='';saw(i);go('search')}
   else if(b.id==='mylist'){view='list';recDraw();scrollTo(0,0)}
@@ -515,39 +532,99 @@ $('edit').onclick=e=>{const id=e.currentTarget.dataset.id;history.replaceState(n
 $('agree').onclick=()=>{store(m=>m.settings.agreedPromiseAt=today());$('prom').close()};
 $('prom').addEventListener('cancel',e=>e.preventDefault());
 
+/* ---- 写真 ----
+   端末の中だけで縮めて描き直す。描き直すと撮影場所などの付属情報はなくなるが、念のため残りも取り除く */
+const PMAX=300*1024,urls=new Map,hold=new Set;
+const kb=n=>n<1e6?Math.max(1,Math.round(n/1024))+'KB':(n/1048576).toFixed(1)+'MB';
+/* JPEGの付属情報（Exif・XMP・コメントなど）を取り除く。JPEGでなければ null */
+function strip(u){if(u[0]!==255||u[1]!==216)return null;const out=[u.subarray(0,2)];let i=2;
+  while(i+4<=u.length){if(u[i]!==255)return null;const m=u[i+1],n=u[i+2]<<8|u[i+3];if(m===255){i++;continue}if(n<2)return null;if(m===218){out.push(u.subarray(i));const r=new Uint8Array(out.reduce((a,x)=>a+x.length,0));let at=0;for(const x of out){r.set(x,at);at+=x.length}return r}
+    if(!(m===254||m===225||(m>=227&&m<=239)))out.push(u.subarray(i,i+2+n));i+=2+n}
+  return null}
+async function shrink(file){
+  const u=URL.createObjectURL(file),im=new Image;
+  try{im.src=u;await im.decode();let side=1600,W=im.naturalWidth,H=im.naturalHeight,best;const cv=document.createElement('canvas');
+    for(;;){const k=Math.min(1,side/Math.max(W,H));cv.width=Math.max(1,Math.round(W*k));cv.height=Math.max(1,Math.round(H*k));const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+      for(const q of[.82,.72,.62,.52]){best=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));if(!best)throw new Error('encode');if(best.size<=PMAX)break}
+      if(best.size<=PMAX||side<700)break;side=Math.round(side*.8)}
+    const d=strip(new Uint8Array(await best.arrayBuffer()));if(!d)throw new Error('jpeg');
+    const r={id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12).padEnd(8,'0'),w:cv.width,h:cv.height,data:d.buffer};cv.width=cv.height=0;return r}
+  finally{URL.revokeObjectURL(u)}}
+const jpg=b=>new Blob([b],{type:'image/jpeg'});
+async function putPics(a){const t=db.transaction('photos','readwrite'),e=ended(t);for(const x of a)t.objectStore('photos').put(x);await e}
+const getPic=async id=>{if(!db)return null;const t=db.transaction('photos'),q=t.objectStore('photos').get(id);await ended(t);return q.result||null};
+const picKeys=async()=>{if(!db)return new Set;const t=db.transaction('photos'),q=t.objectStore('photos').getAllKeys();await ended(t);return new Set(q.result)};
+async function url(id){if(!urls.has(id)){const x=await getPic(id);if(!x)return null;if(!urls.has(id))urls.set(id,URL.createObjectURL(jpg(x.data)))}return urls.get(id)}
+function hydrate(el){el.querySelectorAll('img[data-ph]:not([src])').forEach(async i=>{const u=await url(i.dataset.ph).catch(()=>null);if(u)i.src=u;else i.replaceWith('写真を読み込めません')})}
+async function view1(id){const u=await url(id).catch(()=>null);if(u){$('pvi').src=u;$('pv').showModal()}}
+$('pvx').onclick=()=>$('pv').close();
+/* どの記録・下書きからも使われなくなった写真を消す。「元に戻す」の間は残す */
+function sweep(){chain=chain.then(async()=>{if(!db||!canSave)return true;
+  try{const use=new Set(hold),add=x=>x?.photos?.forEach(p=>use.add(p.id));mem.records.forEach(add);Object.values(mem.drafts).forEach(add);add(gone?.r);add(gone?.d);
+    const del=[...await picKeys()].filter(i=>!use.has(i));if(del.length){const t=db.transaction('photos','readwrite'),e=ended(t);del.forEach(i=>t.objectStore('photos').delete(i));await e;for(const i of del){URL.revokeObjectURL(urls.get(i));urls.delete(i)}}}catch{}
+  return true})}
+function picBox(msg){const b=$('pbox');if(!b)return;const a=cur().photos||[];
+  b.innerHTML=`<p style="font-weight:800">写真 <small>任意・${MAXP}枚まで</small></p>${a.length?`<div class="phs">${a.map((x,i)=>`<div><button type="button" class="ph" data-view="${x.id}" aria-label="写真${i+1}を大きく見る"><img data-ph="${x.id}" alt=""></button><button type="button" class="del" data-unpic="${x.id}" aria-label="写真${i+1}を外す">×</button></div>`).join('')}</div>`:''}
+${a.length<MAXP?'<label class="addp"><span>写真を添付する</span><input type="file" id="pin" accept="image/*"></label>':''}<p class="note">人の顔・車両番号・建物名が写っていないものを選んでください</p><p class="err" role="alert">${esc(msg||'')}</p>`;hydrate(b)}
+let shot=null;
+$('rec').addEventListener('change',async e=>{if(e.target.id!=='pin')return;const f=e.target.files[0];if(!f)return;
+  const sp=e.target.previousElementSibling;sp.textContent='写真を縮めています…';e.target.disabled=true;
+  try{shot=await shrink(f)}catch{return picBox('この写真は読み込めませんでした。別の写真を選んでください')}
+  picBox();$('pcv').src=URL.createObjectURL(jpg(shot.data));$('pcn').textContent=`${kb(shot.data.byteLength)}に縮め、撮影場所などの情報は消しました。写真は端末の中だけに保存します。`;$('pc').showModal();$('pc').scrollTop=0});
+$('pc').addEventListener('close',()=>{URL.revokeObjectURL($('pcv').src);$('pcv').removeAttribute('src');shot=null});
+$('pcno').onclick=()=>$('pc').close();
+$('pcok').onclick=async()=>{const x=shot;if(!x)return;shot=null;$('pc').close();hold.add(x.id);
+  try{if(!db)throw 0;await putPics([x])}catch{hold.delete(x.id);return picBox('写真を保存できませんでした。端末の空きを確かめてください')}
+  await put({photos:[...(cur().photos||[]),{id:x.id,w:x.w,h:x.h,n:x.data.byteLength}].slice(0,MAXP)});hold.delete(x.id);picBox()};
+
 /* ---- 設定：書き出しと読み込み ---- */
 let inc=null,incS={};
-const info=()=>{$('sinfo').textContent=`自分の記録：${mem.records.length}件　前回の書き出し：${mem.settings.lastExportAt?mem.settings.lastExportAt.replace(/-/g,'/'):'まだありません'}`};
-$('gear').onclick=()=>{inc=null;for(const i of['expm','impm'])$(i).textContent='';$('expt').hidden=$('impg').hidden=true;$('imp').value=$('impa').value='';info();opts();keep(true);$('set').showModal()};
-const opts=()=>{const s=mem.settings;$('fss').innerHTML=SCALE.map(([v,t])=>`<button type="button" data-fs="${v}" aria-pressed="${s.fontScale===v}">${t}</button>`).join('');$('opub').checked=s.showPublicCases;$('ohap').checked=s.haptic};
+const info=()=>{const P=mem.records.flatMap(r=>r.photos);$('sinfo').textContent=`自分の記録：${mem.records.length}件　写真：${P.length}枚${P.length?`（${kb(P.reduce((a,x)=>a+x.n,0))}）`:''}　前回の書き出し：${mem.settings.lastExportAt?mem.settings.lastExportAt.replace(/-/g,'/'):'まだありません'}`};
+$('gear').onclick=()=>{inc=null;for(const i of['expm','impm'])$(i).textContent='';$('expt').hidden=$('impg').hidden=true;$('imp').value=$('impa').value='';info();opts();keep(true);packing=pack();$('set').showModal()};
+const opts=()=>{packing=null;const s=mem.settings;$('fss').innerHTML=SCALE.map(([v,t])=>`<button type="button" data-fs="${v}" aria-pressed="${s.fontScale===v}">${t}</button>`).join('');$('opub').checked=s.showPublicCases;$('ohap').checked=s.haptic};
 const redraw=()=>{sync();tab==='record'?recDraw():draw()};
 $('fss').onclick=e=>{const v=+e.target.closest('button')?.dataset.fs;if(!v)return;store(m=>m.settings.fontScale=v);sync();opts();$('fss').querySelector('[aria-pressed=true]').focus()};
 $('opub').onchange=e=>{const v=e.target.checked;store(m=>m.settings.showPublicCases=v);redraw()};
 $('ohap').onchange=e=>{const v=e.target.checked;store(m=>m.settings.haptic=v);buzz()};
 $('setx').onclick=()=>$('set').close();
 const exported=()=>{store(m=>m.settings.lastExportAt=today());info()};
+const body=()=>({app:'shippai-baton',version:2,exportedAt:today(),records:mem.records,settings:{...mem.settings,lastExportAt:today()}});
+const b64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)};
+/* 写真も1つのファイルに入れる。大きくなるので、つなげた文字列ではなく部品のまま渡す */
+let packing=null;
+async function pack(){const o=body(),parts=[JSON.stringify(o,null,2).replace(/\}$/,',"photos":[')];let n=0,lost=0;
+  for(const p of o.records.flatMap(r=>r.photos)){const x=await getPic(p.id).catch(()=>null);if(!x){lost++;continue}parts.push((n++?',':'')+JSON.stringify({id:p.id,w:p.w,h:p.h,data:b64(x.data)}))}
+  parts.push(']}');return{f:new File([new Blob(parts)],`shippai-baton-${today().replace(/-/g,'')}.json`,{type:'application/json'}),n,lost}}
 $('exp').onclick=async()=>{
-  const text=JSON.stringify({app:'shippai-baton',version:1,exportedAt:today(),records:mem.records,settings:{...mem.settings,lastExportAt:today()}},null,2),name=`shippai-baton-${today().replace(/-/g,'')}.json`;
-  const copy=t=>{$('expa').value=text;$('expt').hidden=false;$('expm').textContent=t};
-const done=()=>{exported();nag();$('expm').textContent=`${name} を書き出しました（${mem.records.length}件）`};
+  $('expm').textContent='準備しています…';$('expt').hidden=true;
+  const pk=packing||=pack(),{f,n,lost}=await pk,name=f.name;
+  const copy=t=>{$('expa').value=JSON.stringify(body(),(k,v)=>k==='photos'?undefined:v,2);$('expt').hidden=false;$('expm').textContent=t+(n?'写真は含まれません。':'')};
+const done=()=>{exported();nag();$('expm').textContent=`${name} を書き出しました（${mem.records.length}件${n?`、写真${n}枚、${kb(f.size)}`:''}）${lost?`。写真${lost}枚は読み込めず、入っていません`:''}`;packing=null};
   /* iPhoneは共有シート → 「“ファイル”に保存」。共有できない端末ではダウンロードする */
-  const f=new File([text],name,{type:'application/json'});
-  if(ios&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return done()}catch(e){if(e.name==='AbortError'){$('expm').textContent='書き出しをやめました。';return}return copy('共有シートを開けませんでした。下の内容をコピーして、メモなどに残してください。')}
+  if(ios&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return done()}catch(e){if(e.name==='NotAllowedError'){$('expm').textContent='準備ができました。もう一度「書き出す」を押してください。';return}if(e.name==='AbortError'){$('expm').textContent='書き出しをやめました。';return}return copy('共有シートを開けませんでした。下の内容をコピーして、メモなどに残してください。')}
   try{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);done()}
   catch{copy('ファイルを保存できませんでした。下の内容をコピーして、メモなどに残してください。')}};
 $('expc').onclick=async()=>{try{await navigator.clipboard.writeText($('expa').value);exported();$('expm').textContent='コピーしました。メモなどに貼り付けて残してください。'}catch{$('expa').focus();$('expa').select();$('expm').textContent='下の内容を長押しして、コピーしてください。'}};
-function check(text){inc=null;$('impg').hidden=true;let o;
+let incP=[];
+async function check(text){inc=null;incP=[];$('impg').hidden=true;let o;
   try{o=JSON.parse(text)}catch{}
   if(!o||o.app!=='shippai-baton'||!Array.isArray(o.records)){$('impm').textContent='失敗バトンの書き出しファイルではないため、読み込めません。';return}
   const m=new Map(o.records.map(clean).filter(Boolean).map(r=>[r.id,r])),bad=o.records.length-m.size,have=new Set(mem.records.map(r=>r.id)),over=[...m.keys()].filter(i=>have.has(i)).length;
+  /* 写真：中身がJPEGのものだけを受け取り、付属情報は取り除く。写真の欄がない古いファイルでは、今の写真を残す */
+  const got=new Map;for(const x of Array.isArray(o.photos)?o.photos:[]){try{if(!PID.test(x.id)||typeof x.data!=='string'||x.data.length>4e6)continue;const d=strip(Uint8Array.from(atob(x.data),c=>c.charCodeAt(0)));if(d)got.set(x.id,{id:x.id,w:x.w,h:x.h,data:d.buffer})}catch{}}
+  const keys=await picKeys().catch(()=>new Set),now=new Map(mem.records.map(r=>[r.id,r])),raw=new Map(o.records.filter(r=>r&&typeof r==='object').map(r=>[r.id,r]));let lost=0;
+  for(const r of m.values()){if(!Array.isArray(raw.get(r.id).photos))r.photos=now.get(r.id)?.photos||[];else{const k=r.photos.length;r.photos=r.photos.filter(p=>got.has(p.id)||keys.has(p.id));lost+=k-r.photos.length}}
+  const need=new Set([...m.values()].flatMap(r=>r.photos.map(p=>p.id)));incP=[...got.values()].filter(x=>need.has(x.id));
   inc=[...m.values()];incS=prefs(o.settings);
-  $('impm').textContent=inc.length?`${inc.length}件あります。新しく足す：${inc.length-over}件、同じ記録をファイルの内容に戻す：${over}件。ファイルにない今の記録は残ります。文字の大きさなどの設定もファイルの内容に戻します。${bad?`読めない記録が${bad}件あり、とばします。`:''}`:'読み込める記録がありません。';
+  $('impm').textContent=inc.length?`${inc.length}件あります。新しく足す：${inc.length-over}件、同じ記録をファイルの内容に戻す：${over}件。ファイルにない今の記録は残ります。文字の大きさなどの設定もファイルの内容に戻します。${incP.length?`写真は${incP.length}枚です。`:''}${lost?`写真${lost}枚はファイルに入っていません。`:''}${bad?`読めない記録が${bad}件あり、とばします。`:''}`:'読み込める記録がありません。';
   $('impg').hidden=!inc.length}
-$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{check(await f.text())}catch{$('impm').textContent='ファイルを読めませんでした。'}};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await check(await f.text())}catch{$('impm').textContent='ファイルを読めませんでした。'}};
 $('impb').onclick=()=>check($('impa').value);
-$('impg').onclick=async()=>{if(!inc)return;const n=inc.length,before=JSON.stringify(mem),ok=await store(m=>{const a=new Map(m.records.map(r=>[r.id,r]));for(const r of inc){a.set(r.id,r);delete m.drafts[r.id];if(m.cur===r.id)m.cur='new'}
+$('impg').onclick=async()=>{if(!inc)return;const n=inc.length,before=JSON.stringify(mem),P=incP;P.forEach(x=>hold.add(x.id));
+  try{if(P.length)await putPics(P)}catch{P.forEach(x=>hold.delete(x.id));$('impm').textContent='写真を保存できず、読み込みをやめました。端末の空きを確かめてください。';return}
+  const ok=await store(m=>{const a=new Map(m.records.map(r=>[r.id,r]));for(const r of inc){a.set(r.id,r);delete m.drafts[r.id];if(m.cur===r.id)m.cur='new'}
     Object.assign(m.settings,incS);m.records=[...a.values()].sort((x,y)=>x.createdAt<y.createdAt?-1:x.createdAt>y.createdAt?1:0)});
-  if(!ok)mem=JSON.parse(before);inc=null;$('impg').hidden=true;$('impm').textContent=ok?`${n}件を読み込みました。`:'保存できず、読み込めませんでした。';sync();info();opts();tab==='record'?recDraw():draw()};
+  if(!ok)mem=JSON.parse(before);P.forEach(x=>{hold.delete(x.id);URL.revokeObjectURL(urls.get(x.id));urls.delete(x.id)});sweep();inc=null;$('impg').hidden=true;$('impm').textContent=ok?`${n}件を読み込みました。`:'保存できず、読み込めませんでした。';sync();info();opts();tab==='record'?recDraw():draw()};
 /* 別の画面で開いた同じアプリが保存したら、一覧をそろえる */
 if(bc)bc.onmessage=()=>{chain=chain.then(async()=>{try{mem=await read();sync();if(tab==='search')draw()}catch{}return true})};
 
@@ -621,8 +698,8 @@ function trash(k){const id=k.slice(2),rec=k[0]==='r';let was;
   store(m=>{was={i:m.records.findIndex(r=>r.id===id),d:m.drafts[id],id};was.r=rec?m.records[was.i]:null;if(rec&&was.i>=0)m.records.splice(was.i,1);delete m.drafts[id];if(m.cur===id)m.cur='new'});
   sync();recDraw();
   gone=was;$('tmsg').textContent=rec?'記録を消しました':'下書きを消しました';$('toast').hidden=false;clearTimeout(goneT);goneT=setTimeout(hush,5000)}
-function hush(){clearTimeout(goneT);gone=null;$('toast').hidden=true}
-$('undo').onclick=()=>{const w=gone;if(!w)return;hush();store(m=>{if(w.r&&!m.records.some(r=>r.id===w.id))m.records.splice(Math.min(w.i,m.records.length),0,w.r);if(w.d&&!m.drafts[w.id])m.drafts[w.id]=w.d});sync();tab==='record'?recDraw():draw()};
+function hush(){clearTimeout(goneT);if(gone)sweep();gone=null;$('toast').hidden=true}
+$('undo').onclick=()=>{const w=gone;if(!w)return;gone=null;hush();store(m=>{if(w.r&&!m.records.some(r=>r.id===w.id))m.records.splice(Math.min(w.i,m.records.length),0,w.r);if(w.d&&!m.drafts[w.id])m.drafts[w.id]=w.d});sync();tab==='record'?recDraw():draw()};
 $('rec').addEventListener('keydown',e=>{const k=e.target.dataset?.del;if(k&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();trash(k);$('undo').focus()}});
 
 /* カード詳細：全体と半分の2段に吸い付く。半分からさらに下げると閉じる */
@@ -649,14 +726,14 @@ $('dkx').onclick=()=>shut();$('deck').addEventListener('cancel',e=>{e.preventDef
 function deal(item,ids){K={item,ids:ids||find({q:'',item}).map(x=>x.c.id),i:0,st:[],read:ids?K.read:0};busy=false;
   $('dkt').textContent=IT.get(item).name;if(!$('deck').open){$('deck').showModal();document.documentElement.style.overflow='hidden'}face()}
 const side=(c,back)=>`<article class="fc${back?' back':''}"${back?' aria-hidden="true"':' id="fcard"'}><span class="st r">読んだ</span><span class="st l">あとで</span><div class="fci"><div class="top">${lab(c)}${pot(c)}</div>
-<dl><div><dt>どこで</dt><dd>${esc(c.where)}</dd></div><div><dt>なぜ</dt><dd>${esc(c.why||'（まだ書いていません）')}</dd></div><div class="nx"><dt>次は</dt><dd>${esc(c.next||'（まだ書いていません）')}</dd>${c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div></dl>${c.source?`<p class="note">出典：${esc(c.source.title)}（確認日 ${esc(c.source.checkedAt.replace(/-/g,'/'))}）${/^https:\/\//.test(c.source.url)?`<br><a href="${esc(c.source.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);word-break:break-all">${esc(c.source.url)}</a>`:''}</p>`:''}</div></article>`;
+<dl><div><dt>どこで</dt><dd>${esc(c.where)}</dd></div><div><dt>なぜ</dt><dd>${esc(c.why||'（まだ書いていません）')}</dd></div><div class="nx"><dt>次は</dt><dd>${esc(c.next||'（まだ書いていません）')}</dd>${c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div></dl>${c.photos?.length?`<div style="margin-bottom:12px">${shots(c)}</div>`:''}${c.source?`<p class="note">出典：${esc(c.source.title)}（確認日 ${esc(c.source.checkedAt.replace(/-/g,'/'))}）${/^https:\/\//.test(c.source.url)?`<br><a href="${esc(c.source.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);word-break:break-all">${esc(c.source.url)}</a>`:''}</p>`:''}</div></article>`;
 function face(){
   const C=K.ids.map(i=>cards.find(c=>c.id===i)),c=C[K.i],n=C[K.i+1];
   if(!c){const l=K.ids.filter((_,i)=>K.st[i]==='lt');
     $('dkm').innerHTML=`<div class="in fin"><h2 tabindex="-1" id="fh">${K.read}件読みました。<br>いってらっしゃい</h2>${l.length?`<button type="button" class="btn b2" id="again">「あとで」の${l.length}件を読む</button>`:''}<button type="button" class="btn" id="bye">とじる</button></div>`;
     $('fh').focus();$('bye').onclick=()=>shut();if(l.length)$('again').onclick=()=>deal(K.item,l);return}
   $('dkm').innerHTML=`<div class="pile">${n?side(n,true):''}${side(c)}</div><div class="dots" role="img" aria-label="${C.length}件中${K.i+1}件目">${C.length>12?`${K.i+1} / ${C.length}`:C.map((_,i)=>`<i class="${i===K.i?'now':K.st[i]||''}"></i>`).join('')}</div><div class="in dkb" style="width:100%"><button type="button" class="btn b2" id="kl">← あとで</button><button type="button" class="btn" id="kr">読んだ →</button></div>`;
-  $('kl').onclick=()=>flip(-1);$('kr').onclick=()=>flip(1);grab($('fcard'))}
+  hydrate($('dkm'));$('kl').onclick=()=>flip(-1);$('kr').onclick=()=>flip(1);grab($('fcard'))}
 async function flip(dir){if(busy||!K)return;busy=true;const el=$('fcard'),me=K;buzz();el.querySelector(dir>0?'.r':'.l').style.opacity=1;el.classList.add('up');
   const bk=document.querySelector('.fc.back');if(bk)glide(bk,{transform:'none',opacity:'1'},260);
   await glide(el,{transform:`translateX(${dir*(innerWidth+120)}px) rotate(${dir*8}deg)`},260);
@@ -704,7 +781,7 @@ if('serviceWorker'in navigator&&location.protocol!=='file:'){
 
 (async()=>{
   try{db=await openDB();mem=await read()}catch{db=null}
-  sync();store(()=>{});$('brow').hidden=!ios||app;
+  sync();store(()=>{});sweep();$('brow').hidden=!ios||app;
   go(mem.settings.lastTab==='record'?'record':'search',true);show();nag();
   if(ios&&!app)guide();else{vow();if(app)keep()}
 })();
