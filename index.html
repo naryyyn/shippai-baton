@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bf2dexNgKCki4p05ojGNx9vsKjOBZTDCa7DqpNzADoY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mC4Y0aPuegHwidSzy9VuKbh+A3l6hmLwfkIi9x9SZ+4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a4b9c">
@@ -91,7 +91,7 @@ nav #tabS[aria-current]{background:var(--navs);color:#fff}nav #tabR[aria-current
 
 dialog{border:0;padding:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overscroll-behavior:none}
 dialog[open]{display:flex;flex-direction:column}
-#dlg{background:none;overflow:hidden}#dlg::backdrop{background:#000a}
+#dlg{background:none;overflow:hidden;overflow:clip}#dlg::backdrop{background:#000a}
 .sheet{height:100%;display:flex;flex-direction:column;background:var(--bg);will-change:transform}
 .half-on .sheet{border-radius:18px 18px 0 0;overflow:hidden}
 #body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))}
@@ -159,7 +159,7 @@ body,header,.find,.warn,nav,nav button{transition:background-color .2s,color .2s
 .toast{position:fixed;z-index:7;left:16px;right:16px;bottom:calc(var(--nav) + 12px);max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:12px;background:light-dark(#14181f,#f1f4f8);color:light-dark(#fff,#14181f);font-weight:700}
 .toast span{flex:1}.toast button{min-height:48px;padding:0 16px;border:0;border-radius:8px;background:light-dark(#fff,#14181f);color:light-dark(#14181f,#fff);font-weight:800}
 .hint{font-size:.9rem;color:var(--sub);margin-block:2px 12px}
-#deck{background:var(--bg);overflow:hidden}
+#deck{background:var(--bg);overflow:hidden;overflow:clip}
 .dk{height:100%;display:flex;flex-direction:column}
 .dkh{background:var(--band);color:#fff;padding-top:env(safe-area-inset-top,0px)}.dkh .in{display:flex;align-items:center;gap:10px;min-height:64px}
 .dkh h2{flex:1;font-size:1.15rem;line-height:1.35}.dkh button{flex:none;width:48px;height:48px;border:0;background:none;font-size:1.7rem;line-height:1}
@@ -412,7 +412,13 @@ function show(){
 <div class="nx"><dt>次は、どうするか</dt><dd>${esc(c.next||'（まだ書いていません）')}</dd>${c.nextIsSuggestion?'<p class="note">出典に対策の記載がないため、編集者の案です</p>':''}</div></dl>
 ${c.photos?.length?`<section class="sec"><h3>写真</h3>${shots(c)}</section>`:''}${c.tagIds.length?`<section class="sec"><h3>タグ</h3><ul class="tags">${c.tagIds.map(i=>TG.get(i)).map(t=>`<li>${G[t.group]}：${esc(t.name)}</li>`).join('')}</ul></section>`:''}
 ${c.source?`<section class="sec src"><h3>出典</h3><p>${esc(c.source.title)}</p>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:''}<p class="note">確認日：${esc(c.source.checkedAt.replace(/-/g,'/'))}　公開資料の要約で、原文の転載ではありません</p></section>`:''}</div>`;
-  $('edit').hidden=c.origin!=='mine';$('edit').dataset.id=c.id;hydrate($('body'));if(!d.open){d.showModal();snap(0,innerHeight)}document.documentElement.style.overflow='hidden';$('body').scrollTop=0;$('dt').focus({preventScroll:true})}
+  $('edit').hidden=c.origin!=='mine';$('edit').dataset.id=c.id;hydrate($('body'));document.documentElement.style.overflow='hidden';
+  /* 焦点を当ててから動かす。画面の外にある間に当てると、iPhoneが枠ごと上へ送ってしまう */
+  const first=!d.open;if(first){$('sheet').style.transform='none';d.showModal()}
+  $('dt').focus({preventScroll:true});$('body').scrollTop=0;level(d);if(first)snap(0,innerHeight)}
+/* 枠そのものは送らせない（中の本文だけを送る） */
+const level=d=>{if(d.scrollTop||d.scrollLeft)d.scrollTo(0,0)};
+for(const i of['dlg','deck'])$(i).addEventListener('scroll',e=>level(e.currentTarget));
 function shut(){if(mine){mine=false;history.back()}else{history.replaceState(null,'','#');show()}}
 
 $('q').addEventListener('input',e=>{S.q=e.target.value;S.all=false;draw()});
