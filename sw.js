@@ -1,5 +1,5 @@
 /* オフライン用：アプリのファイルを端末に置き、いつもそこから開く */
-const PRE = 'shippai-baton-', NAME = PRE + '317873e722';
+const PRE = 'shippai-baton-', NAME = PRE + '20efed2796';
 const FILES = ["./", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith(PRE) && n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
